@@ -1,0 +1,6 @@
+node_modules/
+.next/
+graphify-out/cache/
+.env*
+.DS_Store
+__pycache__/
