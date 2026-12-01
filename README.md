@@ -2,33 +2,56 @@
 
 # MCPcop
 
-Review an MCP server before giving an AI coding agent access to its tools. MCPcop includes **three local agent skills** and a **web tester** for inspecting tool definitions and configuration. It never invokes server tools during inspection.
+Review what an MCP server or an agent-skill repository can do before you give an AI coding agent access to it. MCPcop includes **three local agent skills** and a **web tester** that explains a tool list, a server config, a public MCP endpoint or a public GitHub repository in plain language. It never calls server tools and never runs repository code.
 
 ![MCPcop homepage showing the example audit, matched rules and link to the tester](docs/images/home.webp)
+
+## Install in one line
+
+On the website, **Install → Copy install command** gives you a single Bash line. Paste it into your AI agent or any terminal (Git Bash on Windows) inside the project you want to review. There is nothing else to configure:
+
+- it fetches the six runtime files as one archive and extracts them into `.agents/skills`;
+- it does not execute downloaded code and does not overwrite existing skill files;
+- when it finishes, ask the agent: **“Use /mcp-audit on my MCP config.”**
+
+From a checkout, the same three skills install with:
+
+```sh
+git clone https://github.com/VivekGowda-BN/mcpcop.git
+cd mcpcop
+sh install.sh --target .agents/skills
+```
+
+Set `--target` to the directory your agent documents for skills. With no target the installer uses `~/.claude/skills`. On Windows use `.\install.ps1 -Target ".agents\skills"`. The checkout installers replace existing copies of the three named skills. Start a new agent session if it does not pick them up automatically.
 
 ## The three commands
 
 | Command | When to use it | What you get |
 | --- | --- | --- |
-| `/mcp-audit` | Before enabling or updating an MCP server | A static risk score and findings with rule IDs, locations, evidence and explanations. |
+| `/mcp-audit` | Before enabling or updating an MCP server | A plain-language read of what the server can do, how it starts, a static risk score and findings with rule IDs, locations, evidence and explanations. |
 | `/use-best <task>` | Before giving an agent a task | A proposed tool set: what to use, what needs approval, and what to skip. |
 | `/context-budget` | When deciding which definitions to keep loaded | Estimated token costs by server and a list of the heaviest tools. The estimate is characters ÷ 4, not a model-specific token count. |
 
-## Install the skills
+## What the tester explains
 
-Use Python 3 for the audit and budget scripts. The scripts use the standard library and run locally. From a checkout:
+The tester is not only a score. Every result starts with **What it does**, then **How it was checked** and **What it can touch** before it lists matched rules:
 
-```sh
-git clone https://github.com/VivekGowda-BN/mcpcop.git
-cd mcpcop
-sh install.sh --target ~/.agents/skills
-```
+- **What it does** groups the definitions by capability — files, commands, network, Git, databases, cloud, messaging, payments, credentials and more — and names the tools behind each group.
+- **How it was checked** shows the transport or launch command, states that no tool was called, and separates static checks from runtime behavior.
+- **What it can touch** gives the permission surface in plain words, with the matching tool names.
+- **Risk score** follows that explanation, with the exact evidence and a next action for each finding.
 
-Set `--target` to the directory your agent documents for skills. With no target the installer uses `~/.claude/skills`. On Windows use `.\install.ps1 -Target "$HOME\.agents\skills"`. The checkout installers replace existing copies of the three named skills. Start a new agent session after installation.
+![Tester result showing the plain-language read, capability groups and risk score for the bundled poisoned example](docs/images/tester.webp)
 
-**Alternative:** on the running website, **Install → Copy install command** gives you a Bash one-liner that downloads the six runtime files as one archive and extracts them into the current project's `.agents/skills`. It does not execute downloaded code or overwrite existing skill files.
+Three input modes:
 
-### Verify without connecting to a server
+- **Paste JSON:** paste a tool list or MCP config, or select an example, then **Scan**. Analysis happens in the browser; the pasted input is not uploaded.
+- **Server URL:** enter a public HTTPS MCP endpoint. The server-side route initializes a session and lists tool definitions; it does not authenticate, follow redirects, launch stdio programs or call tools. For private or authenticated servers, paste the tool list instead.
+- **GitHub repo:** paste a public GitHub repository URL, optionally with a `/tree/<branch>/<path>` link. MCPcop reads the repository tree and up to eight `SKILL.md` files, then explains each skill’s description, instructions, documented commands and referenced files. Individual files over 64 KB are skipped and the GitHub API rate limit applies. It does not clone, install or run the repository, and private repositories are not supported.
+
+## Verify without connecting to a server
+
+Use Python 3 for the audit and budget scripts. The scripts use the standard library and run locally.
 
 ```sh
 python skills/mcp-audit/scripts/audit_mcp.py examples/poisoned-tools.json
@@ -48,18 +71,14 @@ npm ci
 npm run dev
 ```
 
-Open [the homepage](http://localhost:3000) or [the tester](http://localhost:3000/tester). The case files on the homepage open their corresponding examples directly in the tester.
+Open [the homepage](http://localhost:3000) or [the tester](http://localhost:3000/tester). The case files on the homepage open their corresponding examples directly in the tester. The GitHub repo mode calls the public GitHub API from the local server; no token is required or read.
 
-![Dedicated tester showing a completed scan of the clean example](docs/images/tester.webp)
-
-- **Paste JSON:** paste a tool list or MCP config, or select an example, then **Scan**. Analysis happens in the browser; the pasted input is not uploaded.
-- **Server URL:** enter a public HTTPS MCP endpoint. The server-side route initializes a session and lists tool definitions; it does not authenticate, follow redirects, launch stdio programs or call tools. For private or authenticated servers, paste the tool list instead.
-- **Interpret the result:** review each match before enabling a server. “No issues found by these checks” is not a security guarantee. Static analysis cannot see future changes or attacks in runtime tool output. Use agent permissions and human approval for sensitive actions.
+Interpret the result before enabling a server. “No issues found by these checks” is not a security guarantee. Static checks cannot see future changes or attacks in runtime tool output. Use narrow agent permissions and human approval for sensitive actions.
 
 ## Development
 
 `skills/mcp-audit/rules/risk-rules.json` is the shared rule source. The predev, prebuild and pretest scripts sync it and the example fixtures into `site/`. Change the source file, add a fixture, and update `examples/expected.json` rather than editing generated copies.
 
-From `site/`, run `npm test` for parity and security checks and `npm run build` for the production build. For browser checks, start the build with `npm run start -- --hostname 127.0.0.1 --port 3197` and run `npm run test:browser` in another terminal with Chrome installed.
+From `site/`, run `npm test` for parity, analysis and repository-parser checks, and `npm run build` for the production build. For browser checks, start the build with `npm run start -- --hostname 127.0.0.1 --port 3197` and run `npm run test:browser` in another terminal with Chrome installed.
 
 See [the tester spec](site/TESTER_SPEC.md) for inspection limits and threat boundaries, [the security policy](SECURITY.md) for reporting issues, and [LICENSE](LICENSE) for the project license.

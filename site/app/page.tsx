@@ -1,27 +1,23 @@
 import {
   Hero,
-  Problem,
-  Recording,
+  Explainer,
   Commands,
-  Checks,
-  HowItWorks,
-  Limits,
   Install,
   Compare,
+  Recording,
   Faq,
 } from "../components/Sections";
 export const dynamic = "force-dynamic";
 export default function Page() {
   return (
-      <main id="main">
-        <Hero />
-        <Commands />
-        <div className="review-notes"><Problem /><Checks /></div>
-        <div className="review-notes"><HowItWorks /><Limits /></div>
-        <Install />
-        <Compare />
-        <Recording />
-        <Faq />
-      </main>
+    <main id="main">
+      <Hero />
+      <Explainer />
+      <Commands />
+      <Install />
+      <Compare />
+      <Recording />
+      <Faq />
+    </main>
   );
 }

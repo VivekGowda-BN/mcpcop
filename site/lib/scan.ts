@@ -1,4 +1,5 @@
 import rules from "./risk-rules.json";
+import { analyzeConfig, analyzeTools, type Analysis } from "./analyze";
 export const maxBytes = 1024 * 1024;
 export const tooLarge = "Input exceeds the inspection limits.";
 export function object(value: unknown): value is Record<string, unknown> {
@@ -28,6 +29,7 @@ export function scan(data: unknown) {
     throw Error(tooLarge);
   const config = object(data) && ("mcpServers" in data || "servers" in data);
   const findings: Finding[] = [];
+  let analysis: Analysis;
   let points = 0;
   const severity: Record<string, number> = rules.severity_points;
   function inspect(where: string, value: unknown) {
@@ -88,6 +90,7 @@ export function scan(data: unknown) {
             inspect(`${prefix} ${label} ${key}`, v);
       }
     }
+    analysis = analyzeConfig(servers as Record<string, unknown>);
   } else {
     const tools = Array.isArray(data)
       ? data
@@ -107,12 +110,15 @@ export function scan(data: unknown) {
         inspect(`${prefix} ${field}`, tool[field]);
       walk(tool.inputSchema, `${prefix} inputSchema`, 0);
     }
+    analysis = analyzeTools(tools);
   }
   const score = Math.min(100, points);
   findings.sort((a, b) => severity[b.severity] - severity[a.severity]);
   return {
+    kind: "mcp" as const,
     score,
     level: rules.levels.find((l) => score >= l.min)!.label,
     findings,
+    analysis,
   };
 }

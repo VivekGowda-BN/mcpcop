@@ -1,13 +1,21 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { maxBytes, scan, tooLarge } from "../lib/scan";
+import type { RepoReport } from "../lib/repo";
 import Results from "./Results";
 import { copy, examples } from "../lib/content";
+
+type Mode = "paste" | "url" | "repo";
+const modes: Mode[] = ["paste", "url", "repo"];
+
 export default function Tester() {
-  const [remote, setRemote] = useState(false),
+  const [mode, setMode] = useState<Mode>("paste"),
     [input, setInput] = useState(""),
-    [url, setUrl] = useState("");
-  const [result, setResult] = useState<ReturnType<typeof scan> | null>(null),
+    [url, setUrl] = useState(""),
+    [repoUrl, setRepoUrl] = useState("");
+  const [result, setResult] = useState<
+      ReturnType<typeof scan> | RepoReport | null
+    >(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const generation = useRef(0);
@@ -40,11 +48,19 @@ export default function Tester() {
     setBusy(true);
     try {
       let output;
-      if (remote) {
+      if (mode === "url") {
         const response = await fetch("/api/inspect", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url }),
+        });
+        output = await response.json();
+        if (!response.ok) throw Error(output.error);
+      } else if (mode === "repo") {
+        const response = await fetch("/api/repo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: repoUrl }),
         });
         output = await response.json();
         if (!response.ok) throw Error(output.error);
@@ -70,19 +86,19 @@ export default function Tester() {
   return (
     <section id="tester">
       <div className="desk-intro"><small>{copy.tester[0]}</small>
-      <h1>{copy.tester[1]}</h1><p>Bring a tools list, server config, or public HTTPS endpoint. Get the matched rule, the exact evidence, and a reason to look closer.</p><p className="desk-note">{copy.static}</p></div>
+      <h1>{copy.tester[1]}</h1><p>Bring a tools list, server config, public HTTPS endpoint or GitHub repository. Get a plain-language explanation of what it can do, how it does it, and the exact evidence behind each finding.</p><p className="desk-note">{copy.static}</p></div>
       <div className="panel">
         <div className="tabs" aria-label="Inspection mode">
-          {copy.mode.map((mode, i) => (
+          {modes.map((value, i) => (
             <button
-              key={mode}
-              aria-pressed={remote === Boolean(i)}
+              key={copy.mode[i]}
+              aria-pressed={mode === value}
               onClick={() => {
                 reset();
-                setRemote(Boolean(i));
+                setMode(value);
               }}
             >
-              {mode}
+              {copy.mode[i]}
             </button>
           ))}
         </div>
@@ -92,7 +108,7 @@ export default function Tester() {
             void submit();
           }}
         >
-          {remote ? (
+          {mode === "url" ? (
             <>
               <p>{copy.remote}</p>
               <label>
@@ -106,6 +122,23 @@ export default function Tester() {
                     setUrl(e.target.value);
                   }}
                   placeholder="https://example.org/mcp"
+                />
+              </label>
+            </>
+          ) : mode === "repo" ? (
+            <>
+              <p>{copy.repo}</p>
+              <label>
+                GitHub repository
+                <input
+                  required
+                  type="url"
+                  value={repoUrl}
+                  onChange={(e) => {
+                    reset();
+                    setRepoUrl(e.target.value);
+                  }}
+                  placeholder="https://github.com/VivekGowda-BN/mcpcop"
                 />
               </label>
             </>
@@ -139,7 +172,13 @@ export default function Tester() {
             </>
           )}
           <button type="submit" disabled={busy}>
-            {busy ? "Inspecting…" : remote ? "Inspect server" : "Scan"}
+            {busy
+              ? "Inspecting…"
+              : mode === "url"
+                ? "Inspect server"
+                : mode === "repo"
+                  ? "Explain repository"
+                  : "Scan"}
           </button>
         </form>
         {error && <p role="alert">{error}</p>}

@@ -50,6 +50,8 @@ try {
     await page.waitForFunction(() => document.querySelector("textarea").value.length > 0);
     await page.getByRole("button",{name:"Scan",exact:true}).click();
     await page.getByText("Risk score: 0/100",{exact:true}).waitFor();
+    await page.getByRole("heading",{name:"What it does",exact:true}).waitFor();
+    await page.getByText("No capability pattern matched",{exact:false}).waitFor();
     for (const [label, score] of [
       ["Poisoned server", 100],
       ["Clean server", 0],
@@ -75,13 +77,20 @@ try {
       .getByRole("alert")
       .filter({ hasText: "Blocked address" })
       .waitFor();
-    // The intentional rejected inspection returns HTTP 400 in Chromium's console.
+    await page.getByRole("button", { name: "GitHub repo", exact: true }).click();
+    await page.getByRole("textbox").fill("https://github.com/onlyowner");
+    await page.getByRole("button", { name: "Explain repository" }).click();
+    await page
+      .getByRole("alert")
+      .filter({ hasText: "Enter a GitHub repository URL" })
+      .waitFor();
+    // The intentional rejected inspections return HTTP 400 in Chromium's console.
     assert.deepEqual(
       errors.filter((e) => !e.includes("400 (Bad Request)")),
       [],
     );
     console.log(
-      `${width}px: sections, case-file handoff, focus, examples, overflow and reduced motion passed`,
+      `${width}px: sections, case-file handoff, focus, examples, analysis, repo guard, overflow and reduced motion passed`,
     );
     await page.close();
   }

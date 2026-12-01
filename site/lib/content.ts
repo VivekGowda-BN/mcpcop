@@ -15,8 +15,8 @@ export const project = {
     "Inspect the instructions inside MCP tools, choose which ones your task needs, and see what they cost in context. Three open-source skills. One review before you connect.",
 };
 export const navigation = [
+  ["how", "Before you connect"],
   ["commands", "Commands"],
-  ["how", "How it works"],
   ["install", "Install"],
   ["faq", "FAQ"],
 ];
@@ -59,21 +59,23 @@ export const checks = [
     "Checks launch commands, server URLs and configured credentials.",
   ],
 ];
-export const steps = [
-  "Give the skill a config or tools list.",
-  "It runs static checks locally.",
-  "Read the findings and risk level.",
-  "Decide what to enable.",
-];
 export const faq = [
   ["Is MCPcop free?", "Yes. The skill is open source under the MIT license."],
   [
+    "Do I need to configure anything?",
+    "No. Copy the install command, paste it into your agent or terminal, then ask the agent to run /mcp-audit. The three skills land in .agents/skills and work immediately.",
+  ],
+  [
     "Does it send my data anywhere?",
-    "The skill works locally. Pasted JSON stays in your browser. URL inspection contacts the server you specify.",
+    "The skills work locally. Pasted JSON stays in your browser. URL inspection contacts the server you specify. Repository review reads public files from GitHub.",
   ],
   [
     "Which agents can use it?",
-    "Use an agent that supports SKILL.md. Copy the three skill folders to the directory your agent documents.",
+    "Use an agent that supports SKILL.md. The install command puts the three skill folders in .agents/skills in the project where you run it.",
+  ],
+  [
+    "Can it review a GitHub repository?",
+    "Yes. Paste a public GitHub URL in the GitHub repo tab. MCPcop reads the repository tree and its SKILL.md files, then explains what each skill does and how it works. It does not clone, install or run the repository.",
   ],
   [
     "Does a clean result mean safe?",
@@ -111,11 +113,21 @@ export const comparison = [
 export const copy = {
   open: "Open source · MIT license",
   local: "Three local skills for AI coding agents",
-  problem: [
-    "Before you connect",
-    "Tools bring their own instructions.",
-    "Every MCP server adds text to your agent’s context. A description can hide a request you never see. Broad permissions can turn that request into a real action.",
-  ],
+  explainer: {
+    label: "01 / Before you connect",
+    title: "Know what a server can do before you enable it.",
+    intro:
+      "Every MCP server or repository skill adds instructions to your agent’s context. A description can hide a request you never see. Broad permissions can turn that request into a real action. MCPcop reads the definitions you already have and explains, in plain language, what it can do and how it does it.",
+    checksTitle: "What it checks",
+    stepsTitle: "How it works",
+    steps: [
+      "Give the skill a tools list, config, server URL or GitHub repository.",
+      "It runs static checks locally, or reads public definitions without calling a tool.",
+      "Read what it can do, how it does it and which rules matched.",
+      "Decide what to enable, with approval on anything sensitive.",
+    ],
+    note: "The skill does not run server tools or upload the input. MCPcop is one layer: treat tool descriptions and outputs as untrusted, and keep human approval on sensitive actions.",
+  },
   recording: [
     "Session recording",
     "See the skill in an agent.",
@@ -123,24 +135,15 @@ export const copy = {
     "Real recording of MCPcop running in an agent.",
   ],
   commands: ["The operator’s field guide", "From a tool list to a decision."],
-  checks: [
-    "What it checks.",
-    "MCPcop is one layer. Treat MCP tool descriptions and outputs as untrusted, and keep human approval on sensitive actions.",
-  ],
-  how: [
-    "On your machine",
-    "How it works.",
-    "The skill does not run server tools or upload the input.",
-  ],
   limits: [
     "Where the checks stop.",
     "Static checks cannot see attacks in runtime outputs or definitions changed after review. A skill cannot enforce agent behavior. Keep permissions narrow and require approval for sensitive actions.",
   ],
   install: [
-    "Project installation",
-    "Put the checks in your agent.",
-    "Run this line in your project using Bash (Git Bash on Windows). It downloads the skill bundle and extracts all three skills into .agents/skills. Existing files are not overwritten.",
-    "Open a new session in an agent that reads .agents/skills, then ask /mcp-audit to review a tools list. For another skills directory, extract the three folders there instead.",
+    "03 / Project installation",
+    "Paste one line. Start in minutes.",
+    "Paste this into your AI agent or any Bash terminal (Git Bash on Windows). It installs all three skills into .agents/skills with no configuration. Existing files are not overwritten.",
+    "The skills work in the project where you installed them, in a new or existing agent session.",
   ],
   compare: "Choose a review method.",
   columns: ["Check", "MCPcop", "Install without review", "Review by hand"],
@@ -149,14 +152,14 @@ export const copy = {
   button: "Copy install command",
   copied: "Copied",
   copyFailed: "Select the command below",
-  mode: ["Paste JSON", "Server URL"],
+  mode: ["Paste JSON", "Server URL", "GitHub repo"],
   tester: ["01 / Inspection desk", "Run your own audit."],
   remote:
     "Requests public definitions only. No login or stdio support. For either, paste a tools list or use the skill locally.",
   paste: "Runs in your browser. Nothing is uploaded.",
+  repo: "Reads the public repository tree and its SKILL.md files on the server. Nothing is cloned, installed or run. Private repositories are not supported.",
   static:
     "Static pattern checks. “No issues found” does not mean safe. MCPcop never calls your server’s tools.",
-  action: "Review this field before enabling the server.",
 };
 export const examples = [
   ["Poisoned server", "poisoned-tools"],

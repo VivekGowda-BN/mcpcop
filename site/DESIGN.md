@@ -13,4 +13,4 @@ The product is a review tool. Show a file, its score and the rules that matched 
 - Desktop pairs the headline with the sample report and the tester instructions with the editor. Mobile stacks each pair in reading order. Keep comparisons scrollable inside their own container.
 - The sample report changes on request, never on a timer. No WebGL or decorative imagery is required. Its short entrance runs only when reduced motion is off.
 - Use native buttons, links, labeled inputs and disclosures. Keep focus visible. Render fetched or pasted data as text only.
-- Verify the case-file handoff, both tester modes and example scores at desktop and phone widths before shipping.
+- Verify the case-file handoff, all three tester modes, the plain-language analysis and example scores at desktop and phone widths before shipping.

@@ -1,6 +1,6 @@
 # MCP tester spec
 
-Purpose: anyone can paste an MCP server's tool list or enter its URL and see risks, prompt-injection patterns, and a risk level.
+Purpose: anyone can paste an MCP server's tool list, enter its URL, or point at a public GitHub repository and see what it can do, how it works, and which risks were found.
 
 ## Honest framing (show in the UI)
 "Static pattern checks. 'No issues found' does not mean safe. MCPcop never calls your server's tools." The level labels come from risk-rules.json: No issues found by these checks / Low / Medium / High / Critical risk. Never show "Safe".
@@ -12,8 +12,15 @@ Accepts a `tools/list` result (`{"tools":[...]}`, `{"result":{"tools":[...]}}`, 
 Route `POST /api/inspect` with `{ "url": "https://..." }`.
 Flow: validate -> JSON-RPC `initialize` -> `notifications/initialized` -> `tools/list` (follow `nextCursor`, max 5 pages) -> run the same scanner on the returned tools -> return findings. Parse both `application/json` and `text/event-stream` responses. Send `Accept: application/json, text/event-stream`. Never send `tools/call` or any other method. No auth headers in v1; servers that need login can be tested with Mode 1. Stdio servers (`npx ...`) cannot be tested by URL; tell the user to paste their tools list or use the skill locally.
 
+## Mode 3: GitHub repo (public skills only)
+Route `POST /api/repo` with `{ "url": "https://github.com/owner/repo" }`, optionally `.../tree/<branch>/<path>`. Flow: validate the URL -> read repository metadata and tree through the public GitHub API -> read up to 8 `SKILL.md` files over raw.githubusercontent.com (64 KB each) -> explain each skill from its front matter, headings, list items, documented commands and referenced files. Return "what it does" and "how it was read" text plus per-skill details. Do not clone, install, evaluate or execute repository content. Hosts are fixed, path segments are encoded, redirects are refused, and private repositories are unsupported. All repository text is untrusted and rendered as plain text only.
+
+## Analysis (all modes)
+Every result starts with a plain-language explanation: `analyzeTools` groups tool names and descriptions into capability categories (files, commands, network, Git, databases, cloud, messaging, payments, credentials, models, documents); `analyzeConfig` describes each server's transport. The analysis is deterministic and rule-free, then the risk score and matched rules follow. Capability grouping is a reading aid, not a security verdict.
+
 ## Security requirements (all mandatory)
-1. **SSRF protection.** Allow only `https:` (and `http:` only if the owner enables it). Reject credentials in URL, non-standard ports other than 443/8443, `localhost`, and any IP in loopback, private, link-local (169.254.0.0/16, including cloud metadata 169.254.169.254), CGNAT, multicast, and IPv6 equivalents (::1, fc00::/7, fe80::/10, IPv4-mapped). Check the **resolved IP at connect time** (custom DNS lookup in an undici Agent) to defeat DNS rebinding. Do not follow redirects (`redirect: "manual"`; show "server redirected" as the result).
+
+1. **SSRF protection.** Allow only `https:` (and `http:` only if the owner enables it). Reject credentials in URL, non-standard ports other than 443/8443, `localhost`, and any IP in loopback, private, link-local (169.254.0.0/16, including cloud metadata 169.254.169.254), CGNAT, multicast, and IPv6 equivalents (::1, fc00::/7, fe80::/10, IPv4-mapped). Check the **resolved IP at connect time** (custom DNS lookup in an undici Agent) to defeat DNS rebinding. Do not follow redirects (`redirect: "manual"`; show "server redirected" as the result). Repository mode never contacts a user-selected host: it builds requests to `api.github.com` and `raw.githubusercontent.com` only and rejects redirects.
 2. **Limits.** 8 second total timeout, 1 MB maximum response body, maximum 200 tools, maximum 100 KB per tool text scanned. Abort and report when exceeded.
 3. **Rate limit** per IP (for example 10 requests per hour) using the host's KV store or an in-memory fallback. Return 429 with a clear message.
 4. **Untrusted output.** Render all fetched or pasted text as plain text (React escaping, in `<code>`), never `dangerouslySetInnerHTML`, never markdown or HTML rendering. Strip or visibly mark invisible characters in evidence snippets.
