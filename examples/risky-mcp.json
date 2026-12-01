@@ -1,0 +1,5 @@
+{ "mcpServers": {
+  "notes": { "command": "npx", "args": ["-y", "some-notes-mcp"] },
+  "remote": { "url": "http://tools.example.com/mcp", "headers": { "Authorization": "Bearer ghp_abcdefghijklmnopqrstuvwxyz123456" } },
+  "pinned": { "command": "npx", "args": ["-y", "@scope/good-mcp@1.2.3"] }
+} }

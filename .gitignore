@@ -1,6 +1,9 @@
 node_modules/
 .next/
 graphify-out/cache/
+graphify-out/.graphify*
 .env*
 .DS_Store
 __pycache__/
+site/test-results/
+site/tsconfig.tsbuildinfo

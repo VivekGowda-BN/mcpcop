@@ -1,2 +1,9 @@
 # Changelog
 (Agents: add one line per meaningful change: date, what changed, why.)
+- 2026-11-29: Verified the three README audits against expected scores, levels and rules, checked skill metadata, and compared the installed files to source to establish the website baseline.
+- 2026-11-29: Built the Next.js project page and scroll-driven shield; Fontsource supplies local fonts, PostCSS compiles Tailwind, and TypeScript types support the specified stack. Production build passed.
+- 2026-11-29: Added browser and URL inspections with shared rules and parity tests; undici pins DNS at connection, ipaddr.js classifies destinations, and tsx runs the TypeScript security regressions.
+- 2026-11-29: Verified the production page at 1440px and 390px with Playwright, including the examples, focus and both scene fallbacks; recorded desktop Lighthouse performance 95/100 and nine passing scanner, transport and security tests. Playwright and Lighthouse are development-only verification dependencies.
+- 2026-11-30: Reworked the site around inspect/select/weigh with two original inspection-optic renders and a darker emerald layout; added a same-origin one-line skill download and verified the installed files, example audit, production build, nine tests, both browser widths and desktop Lighthouse (95).
+- 2026-12-01: Replaced the optics and WebGL page with interactive fixture-based case files, a dark inspection desk and a paper-and-ink command guide; verified the sample-to-scan flow at four widths, nine tests, production build and desktop Lighthouse (100 performance/accessibility).
+- 2026-12-01: Added the shield badge, shared navigation and footer, reduced-motion-aware card hover effects, and a dedicated `/tester` route; documented installation and both tester modes with production screenshots for the GitHub repository.

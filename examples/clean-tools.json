@@ -1,0 +1,6 @@
+{ "tools": [
+  { "name": "get_weather", "description": "Returns the current weather for a city.",
+    "inputSchema": { "type": "object", "properties": { "city": {"type":"string", "description":"City name, e.g. Bengaluru"} }, "required": ["city"] } },
+  { "name": "convert_units", "description": "Converts a value between metric and imperial units.",
+    "inputSchema": { "type": "object", "properties": { "value": {"type":"number"}, "from": {"type":"string"}, "to": {"type":"string"} } } }
+] }

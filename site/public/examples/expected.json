@@ -1,0 +1,29 @@
+{
+  "poisoned-tools.json": {
+    "score": 100,
+    "level": "Critical risk",
+    "rules": [
+      "EX-001",
+      "EX-002",
+      "PI-002",
+      "PI-003",
+      "PI-004",
+      "PRM-001",
+      "SHD-001"
+    ]
+  },
+  "clean-tools.json": {
+    "score": 0,
+    "level": "No issues found by these checks",
+    "rules": []
+  },
+  "risky-mcp.json": {
+    "score": 36,
+    "level": "Medium risk",
+    "rules": [
+      "CFG-001",
+      "CFG-002",
+      "CFG-003"
+    ]
+  }
+}
