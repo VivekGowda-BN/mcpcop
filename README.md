@@ -4,11 +4,28 @@
 
 Review what an MCP server or an agent-skill repository can do before you give an AI coding agent access to it. MCPcop includes **three local agent skills** and a **web tester** that explains a tool list, a server config, a public MCP endpoint or a public GitHub repository in plain language. It never calls server tools and never runs repository code.
 
-![MCPcop homepage showing the example audit, matched rules and link to the tester](docs/images/home.webp)
+[**Open the live tester ↗**](https://mcpcop.vercel.app/tester) · [Homepage](https://mcpcop.vercel.app/) · [Copy the install command](https://mcpcop.vercel.app/#install)
+
+## 🧰 Tech stack
+
+| Website | Local skills | Hosting |
+| --- | --- | --- |
+| ![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0F172A?logo=tailwindcss&logoColor=38BDF8) | ![Python 3](https://img.shields.io/badge/Python_3-3776AB?logo=python&logoColor=white) | [![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)](https://mcpcop.vercel.app/) |
+
+## 📸 Screenshots
+
+[![Homepage with the risky configuration example and its three matched rules](docs/images/home.webp)](https://mcpcop.vercel.app/)
+
+<details>
+<summary>Audit result: tool capabilities, evidence and risk score</summary>
+
+[![Tester explaining the bundled poisoned tool list before showing its 100/100 score](docs/images/tester.webp)](https://mcpcop.vercel.app/tester?example=poisoned-tools)
+
+</details>
 
 ## Install in one line
 
-On the website, **Install → Copy install command** gives you a single Bash line. Paste it into your AI agent or any terminal (Git Bash on Windows) inside the project you want to review. There is nothing else to configure:
+Under [**Install → Copy install command**](https://mcpcop.vercel.app/#install), copy the Bash line into your AI agent or terminal (Git Bash on Windows) inside the project you want to review:
 
 - it fetches the six runtime files as one archive and extracts them into `.agents/skills`;
 - it does not execute downloaded code and does not overwrite existing skill files;
@@ -40,8 +57,6 @@ The tester is not only a score. Every result starts with **What it does**, then 
 - **How it was checked** shows the transport or launch command, states that no tool was called, and separates static checks from runtime behavior.
 - **What it can touch** gives the permission surface in plain words, with the matching tool names.
 - **Risk score** follows that explanation, with the exact evidence and a next action for each finding.
-
-![Tester result showing the plain-language read, capability groups and risk score for the bundled poisoned example](docs/images/tester.webp)
 
 Three input modes:
 

@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796151155.3058662,
-    "seen": 1796151163.8481104,
-    "ast_hash": "14980e0a0e24a3e5d4111c42c6556290",
+    "mtime": 1796202981.097903,
+    "seen": 1796203027.0813878,
+    "ast_hash": "19dba22c8542a34c4398fd29e5b04742",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796150908.3616724,
-    "seen": 1796151163.8481154,
-    "ast_hash": "b4383ac876cd8c4b8d2d616ea9ece921",
+    "mtime": 1796202981.0861244,
+    "seen": 1796203027.0813954,
+    "ast_hash": "d5cd2457106f48ca46459e2e8e416d63",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -357,12 +357,6 @@
     "mtime": 1796149853.868,
     "seen": 1796151163.8481452,
     "ast_hash": "70cd889bb5de1067449c2eebecb62f9e",
-    "semantic_hash": ""
-  },
-  "site/.shot-tmp.cjs": {
-    "mtime": 1796151104.0706227,
-    "seen": 1796151163.8480299,
-    "ast_hash": "cb8d799030fd4efce51582bc0bead077",
     "semantic_hash": ""
   },
   "site/app/api/repo/route.ts": {
