@@ -23,6 +23,30 @@ export type Finding = {
   evidence: string;
   why: string;
 };
+function finding(rule: typeof patterns[number], where: string, value: string, hit: RegExpExecArray): Finding {
+  const evidence = rule.id === "CFG-002" ? "[credential redacted]" : visible(value
+    .slice(Math.max(0, hit.index - 20), hit.index + hit[0].length + 20)
+    .replace(/\n/g, " ").slice(0, 120));
+  return {rule: rule.id, severity: rule.severity, title: rule.title,
+    where: visible(where.slice(0, 500)), evidence, why: rule.why};
+}
+
+export function artifactFindings(path: string, text: string): Finding[] {
+  // One example per rule per file. Long manuals are normal, unlike long tool descriptions.
+  const matches = new Map<string, Finding>();
+  for (let start = 0; start < text.length; start += 2048) {
+    const chunk = text.slice(start, start + 2560);
+    for (const rule of patterns) {
+      if (rule.scope === "long_text" || matches.has(rule.id)) continue;
+      const hit = rule.rx.exec(chunk);
+      if (hit) {
+        const line = text.slice(0, start + hit.index).split("\n").length;
+        matches.set(rule.id, finding(rule, `${path}:${line}`, chunk, hit));
+      }
+    }
+  }
+  return [...matches.values()].sort((a,b) => rules.severity_points[b.severity] - rules.severity_points[a.severity]);
+}
 export function scan(data: unknown) {
   const encoder = new TextEncoder();
   if (encoder.encode(JSON.stringify(data)).length > maxBytes)
@@ -39,18 +63,7 @@ export function scan(data: unknown) {
       const hit = rule.rx.exec(value);
       if (!hit) continue;
       if (findings.length >= 1000) throw Error(tooLarge);
-      const evidence = value
-        .slice(Math.max(0, hit.index - 20), hit.index + hit[0].length + 20)
-        .replace(/\n/g, " ")
-        .slice(0, 120);
-      findings.push({
-        rule: rule.id,
-        severity: rule.severity,
-        title: rule.title,
-        where: visible(where.slice(0, 500)),
-        evidence: visible(evidence),
-        why: rule.why,
-      });
+      findings.push(finding(rule, where, value, hit));
       points += severity[rule.severity];
     }
   }

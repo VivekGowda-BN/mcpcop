@@ -16,12 +16,12 @@ function title(text: string) {
 function Skill({ skill }: { skill: SkillReport }) {
   return (
     <article className="skill">
-      <small>{skill.path}</small>
+      <small>{skill.kind} · {skill.path}</small>
       <h4>{skill.name}</h4>
       <p>{skill.what}</p>
       {!!skill.how.length && (
         <>
-          <h5>What it tells the agent</h5>
+          <h5>How it works</h5>
           <ol>
             {skill.how.map((step) => (
               <li key={step}>{step}</li>
@@ -44,7 +44,11 @@ function Skill({ skill }: { skill: SkillReport }) {
       )}
       {!!skill.notes.length && (
         <>
-          <h5>Review notes</h5>
+          <h5>Security &amp; suggested use</h5>
+          {skill.findings.map(f => <div key={f.rule} className="artifact-finding">
+            <strong>{f.severity.toUpperCase()} · {f.title}</strong>
+            <p><code>{f.rule} · {f.where}</code></p><pre>{f.evidence}</pre><p>{f.why}</p>
+          </div>)}
           <ul>
             {skill.notes.map((note) => (
               <li key={note}>{note}</li>
@@ -63,13 +67,10 @@ function RepoResult({ report }: { report: RepoReport }) {
       <h3>{report.repo.label}</h3>
       <p>{report.summary}</p>
       <p className="repo-meta">
-        <a href={report.repo.url} rel="noopener noreferrer">
-          Open repository ↗
-        </a>
         {!!report.repo.language && <span>{report.repo.language}</span>}
         {report.repo.stars > 0 && <span>{report.repo.stars} stars</span>}
         <span>
-          {report.counts.skills} of {report.counts.total} skill files
+          {report.counts.skills} of {report.counts.total} candidate files
         </span>
       </p>
       <h4>How this was read</h4>
@@ -80,7 +81,7 @@ function RepoResult({ report }: { report: RepoReport }) {
       </ul>
       {report.counts.skipped > 0 && (
         <p>
-          {report.counts.skipped} more SKILL.md file
+          {report.counts.skipped} more file
           {report.counts.skipped === 1 ? " was" : "s were"} not read: the list is
           capped at 8 and individual files over 64 KB are skipped.
         </p>
@@ -95,14 +96,18 @@ function RepoResult({ report }: { report: RepoReport }) {
 export default function Results({
   result,
 }: {
-  result: ReturnType<typeof scan> | RepoReport;
+  result: ReturnType<typeof scan> | RepoReport | {kind:"document"; document:SkillReport};
 }) {
+  if (result.kind === "document") return <div className="results repo-results" aria-live="polite"><Skill skill={result.document}/></div>;
   if (result.kind === "repo") return <RepoResult report={result} />;
   return (
     <div className="results" aria-live="polite">
-      <small>Plain-language read</small>
+      <small>Detailed scan report</small>
       <h3>What it does</h3>
       <p>{result.analysis.what}</p>
+      {!!result.analysis.declarations?.length && <details><summary>Declared tools and inputs</summary>
+        <ul>{result.analysis.declarations.map((text,i) => <li key={i}>{text}</li>)}</ul>
+      </details>}
       <h4>How it was checked</h4>
       <ul>
         {result.analysis.how.map((step) => (

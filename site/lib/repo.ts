@@ -1,3 +1,4 @@
+import { artifactFindings, object, type Finding } from "./scan";
 export type RepoLocation = {
   owner: string;
   repo: string;
@@ -13,6 +14,8 @@ export type SkillReport = {
   commands: string[];
   files: string[];
   notes: string[];
+  findings: Finding[];
+  kind: string;
 };
 export type RepoReport = {
   kind: "repo";
@@ -67,7 +70,7 @@ export function parseRepoUrl(raw: unknown): RepoLocation {
     throw Error(repoUrlHelp);
   let ref = "";
   let path = "";
-  if (parts[2] === "tree" && parts.length > 3) {
+  if ((parts[2] === "tree" && parts.length > 3) || (parts[2] === "blob" && parts.length > 4)) {
     ref = parts[3];
     path = parts.slice(4).join("/");
   } else if (parts.length > 2) {
@@ -220,33 +223,36 @@ export function readSkill(
   const files = referenced
     .map((file) => paths.find((path) => path.endsWith(file)))
     .filter((file): file is string => !!file);
-  const notes: string[] = [];
-  const note = (test: RegExp, message: string) => {
-    if (test.test(body) && !notes.includes(message)) notes.push(message);
-  };
-  note(
-    /(?:curl|wget)\b[^|]*\|\s*(?:sh|bash|zsh)/i,
-    "Downloads and pipes code into a shell. Read the script before running it.",
-  );
-  note(/\brm\s+-rf\b/i, "Deletes files recursively. Confirm the path first.");
-  note(/\bsudo\b/i, "Asks for administrator rights.");
-  note(
-    /\b(?:token|api[_ -]?key|password|secret|credential)s?\b/i,
-    "Mentions credentials. Check which ones it needs and where they are stored.",
-  );
-  note(
-    /https?:\/\//i,
-    "Refers to external URLs. Check what would be sent where.",
-  );
-  note(/\beval\s*\(/i, "Evaluates code it receives.");
+  const findings = artifactFindings(path, source);
+  const notes = findings.length
+    ? ["Review each marked passage in context before installing. A documented example can match a rule too."]
+    : ["No issues found by these checks. Review the referenced implementation and grant only required permissions."];
+  let kind = /SKILL\.md$/i.test(path) ? "Agent skill" : "Repository documentation";
+  let displayName = name, purpose = description;
+  if (path.endsWith(".json")) {
+    kind = /package\.json$/i.test(path) ? "Package manifest" : "Plugin manifest";
+    let manifest;
+    try { manifest = JSON.parse(source); } catch { manifest = null; }
+    if (object(manifest)) {
+      displayName = typeof manifest.name === "string" ? manifest.name.slice(0,120) : path;
+      purpose = typeof manifest.description === "string" ? manifest.description.slice(0,400) : `Declares the ${kind.toLowerCase()} for ${displayName}.`;
+      for (const field of ["main","module","bin","commands","skills","hooks","mcpServers","permissions","activationEvents","contributes"]) {
+        if (field in manifest) how.push(`${field}: ${JSON.stringify(manifest[field]).slice(0,240)}`);
+      }
+      if (object(manifest.scripts)) {
+        for (const [key, value] of Object.entries(manifest.scripts).slice(0,6))
+          if (typeof value === "string") commands.push(`${key}: ${value.slice(0,160)}`);
+      }
+    }
+  }
   return {
-    name,
+    kind, findings, name: displayName,
     path,
     description,
     what:
-      description ||
+      purpose ||
       "The file has no description. Read the steps and referenced files below.",
-    how,
+    how: how.length ? how : ["No explicit workflow or entry point was found in this file."],
     commands: [...new Set(commands)].slice(0, 6),
     files: [...new Set(files)].slice(0, 8),
     notes: notes.slice(0, 5),
@@ -274,13 +280,13 @@ export function summarizeRepo(
   }`;
   if (!total)
     summary +=
-      "No SKILL.md files were found, so there are no agent skills to explain here.";
+      "No supported skill, manifest or README was found in this scope. Implementation was not inspected.";
   else if (skills.length === total)
-    summary += `It contains ${total} SKILL.md file${total === 1 ? "" : "s"}: ${names.join(", ")}.`;
+    summary += `Reviewed ${total} file${total === 1 ? "" : "s"}: ${names.join(", ")}.`;
   else if (skills.length)
-    summary += `It contains ${total} SKILL.md files. The first ${skills.length} are explained below: ${names.join(", ")}.`;
+    summary += `Reviewed ${skills.length} of ${total} candidate files: ${names.join(", ")}.`;
   else
-    summary += `It contains ${total} SKILL.md files, but none could be read within the size limit.`;
+    summary += `Found ${total} candidate files, but none could be read within the inspection limits.`;
   return {
     kind: "repo",
     repo: {
@@ -293,7 +299,7 @@ export function summarizeRepo(
     },
     summary,
     how: [
-      "MCPcop read the repository tree through the public GitHub API, then read each SKILL.md as plain text.",
+      "MCPcop read the public tree, selected skill instructions, manifests or documentation, and checked the text against its shared risk rules.",
       "No repository was cloned, no installer was run and no command in these files was executed.",
       "What you see comes from the front matter, headings, steps, commands and referenced files.",
     ],

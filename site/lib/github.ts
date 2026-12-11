@@ -85,15 +85,16 @@ export async function inspectRepo(raw: unknown, signal: AbortSignal) {
     repoError.unreadable,
   );
   if (!Array.isArray(tree.tree)) throw Error(repoError.unreadable);
-  if (tree.tree.length > 20000) throw Error(tooLarge);
+  if (tree.truncated || tree.tree.length > 20000) throw Error(tooLarge);
   const all: string[] = [];
   const known = new Set<string>();
   for (const entry of tree.tree) {
     if (!entry || typeof entry !== "object") continue;
     const item = entry as Record<string, unknown>;
     if (item.type !== "blob" || typeof item.path !== "string") continue;
+    if (/(^|\/)(node_modules|graphify-out|\.next|dist|build|coverage|vendor)\//.test(item.path)) continue;
     known.add(item.path);
-    if (!/(^|\/)SKILL\.md$/i.test(item.path)) continue;
+    if (!/(^|\/)(SKILL\.md|plugin\.json|manifest\.json|package\.json|README\.md)$/i.test(item.path)) continue;
     if (
       location.path &&
       item.path !== location.path &&
@@ -102,9 +103,10 @@ export async function inspectRepo(raw: unknown, signal: AbortSignal) {
       continue;
     all.push(item.path);
   }
+  const priority = (path: string) => /SKILL\.md$/i.test(path) ? 0 : /(?:plugin|manifest)\.json$/i.test(path) ? 1 : 2;
   all.sort(
     (a, b) =>
-      Number(!/(^|\/)skills\//.test(a)) - Number(!/(^|\/)skills\//.test(b)) ||
+      priority(a) - priority(b) ||
       a.split("/").length - b.split("/").length ||
       a.localeCompare(b),
   );

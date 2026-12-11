@@ -1,5 +1,5 @@
 export type Capability = { label: string; detail: string; tools: string[] };
-export type Analysis = { what: string; how: string[]; capabilities: Capability[] };
+export type Analysis = { what: string; how: string[]; capabilities: Capability[]; declarations?: string[] };
 
 const catalog: { label: string; detail: string; test: RegExp }[] = [
   {
@@ -99,6 +99,8 @@ export function analyzeTools(tools: unknown[]): Analysis {
     )
     .map((tool) => ({
       name: String(tool.name).slice(0, 120),
+      description: typeof tool.description === "string" ? tool.description.slice(0,300) : "No purpose declared.",
+      inputs: Object.keys((tool.inputSchema as {properties?: object})?.properties ?? {}).slice(0,8),
       text: [tool.name, tool.title, tool.description]
         .filter((value) => typeof value === "string")
         .join(" ")
@@ -130,6 +132,7 @@ export function analyzeTools(tools: unknown[]): Analysis {
       "Matched the shared risk rules and grouped the tools by capability.",
     ],
     capabilities,
+    declarations: entries.map(e => `${e.name}: ${e.description} Inputs: ${e.inputs.join(", ") || "none declared"}.`),
   };
 }
 

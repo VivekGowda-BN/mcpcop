@@ -27,27 +27,62 @@ Review what an MCP server or an agent-skill repository can do before you give an
 
 Under [**Install → Copy install command**](https://mcpcop.vercel.app/#install), copy the Bash line into your AI agent or terminal (Git Bash on Windows) inside the project you want to review:
 
-- it fetches the six runtime files as one archive and extracts them into `.agents/skills`;
-- it does not execute downloaded code and does not overwrite existing skill files;
-- when it finishes, ask the agent: **“Use /mcp-audit on my MCP config.”**
+- it fetches one archive and extracts the skills and slash commands into `.opencode/`;
+- it does not execute downloaded code; re-running it replaces MCPcop’s own files;
+- when it finishes, open OpenCode and type **`/bestskillmcp`** followed by a task;
 
-From a checkout, the same three skills install with:
+From a checkout, the same skills and commands install with:
 
 ```sh
 git clone https://github.com/VivekGowda-BN/mcpcop.git
 cd mcpcop
-sh install.sh --target .agents/skills
+sh install.sh
 ```
 
-Set `--target` to the directory your agent documents for skills. With no target the installer uses `~/.claude/skills`. On Windows use `.\install.ps1 -Target ".agents\skills"`. The checkout installers replace existing copies of the three named skills. Start a new agent session if it does not pick them up automatically.
+On Windows, if script execution is restricted, run `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`. Both checkout installers default to the user's `~/.config/opencode/skills` and sibling `commands` directory. For project-only installation, use `--target .opencode/skills` (PowerShell: `-Target .opencode/skills`). Checkout installers replace MCPcop's named files.
 
 ## The three commands
 
 | Command | When to use it | What you get |
 | --- | --- | --- |
-| `/mcp-audit` | Before enabling or updating an MCP server | A plain-language read of what the server can do, how it starts, a static risk score and findings with rule IDs, locations, evidence and explanations. |
-| `/use-best <task>` | Before giving an agent a task | A proposed tool set: what to use, what needs approval, and what to skip. |
-| `/context-budget` | When deciding which definitions to keep loaded | Estimated token costs by server and a list of the heaviest tools. The estimate is characters ÷ 4, not a model-specific token count. |
+| `/bestskillmcp [task]` | Start or continue a task | Selects and applies relevant installed skills without a chain of slash commands. |
+| `/scanskillmcp [URL or file]` | Before enabling a skill, MCP or plugin | Static review of purpose, technical mechanism, security matches, severity and suggested use. `/skillmcpscan` is an alias. |
+| `/contextskillmcp [task]` | Estimate the current task | A table of selected and used skills/tools, input-token estimates, usage units and fees where pricing is known. Context occupancy and available plan usage are shown separately. |
+
+**Try these in OpenCode** from this checkout:
+
+```text
+/bestskillmcp review the navigation in site/app/page.tsx
+/contextskillmcp
+/scanskillmcp examples/risky-mcp.json
+/scanskillmcp https://github.com/VivekGowda-BN/mcpcop
+```
+
+The scan accepts the current conversation's target when invoked without arguments. In a terminal, `python skills/mcp-audit/scripts/scan.py <URL-or-file> --human` shows source excerpts; the agent gets a filtered interpretation. The budget uses supplied or verified unit prices, never assumes an unknown service is free, and only computes a task's share of a five-hour or daily plan when the provider's limit is known in compatible units.
+
+### Hands-on test
+
+After installing, open a new OpenCode session in this checkout and run:
+
+```text
+/bestskillmcp review the navigation markup for accessibility; do not edit files.
+```
+
+Expected: a **Selected for this task** list naming the installed skills it will use (for example `frontend-ui-engineering`), followed by the review. It should not ask you to run another slash command.
+
+```text
+/scanskillmcp examples/risky-mcp.json
+```
+
+Expected: **MCP launch configuration**, the purpose and mechanism, then `CFG-001`, `CFG-002` and `CFG-003` with severities. Treat the matches as static evidence, not proof of an exploit. The alias `/skillmcpscan examples/risky-mcp.json` gives the same review.
+
+```text
+/contextskillmcp Estimate the tokens for inspecting examples/risky-mcp.json
+```
+
+Expected: a table with item, kind, status, estimated input tokens, quantity/unit and service fee. Locally computed items may say `Free`; unknown prices or plan quotas must say unavailable, not zero. In an active OpenCode session the helper also tries to report the last measured model input and any account meters exposed by the provider.
+
+If a command is not listed, confirm the files are in `~/.config/opencode/commands/` (or the project's `.opencode/commands/`) and start a new session. On Windows, use `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1` when script execution is restricted.
 
 ## What the tester explains
 
@@ -58,11 +93,11 @@ The tester is not only a score. Every result starts with **What it does**, then 
 - **What it can touch** gives the permission surface in plain words, with the matching tool names.
 - **Risk score** follows that explanation, with the exact evidence and a next action for each finding.
 
-Three input modes:
+Two input modes:
 
-- **Paste JSON:** paste a tool list or MCP config, or select an example, then **Scan**. Analysis happens in the browser; the pasted input is not uploaded.
+- **Paste JSON / skill:** paste a tool list, MCP config, plugin/package manifest or a `SKILL.md` document, or select an example, then **Scan**. Analysis happens in the browser; the pasted input is not uploaded.
 - **Server URL:** enter a public HTTPS MCP endpoint. The server-side route initializes a session and lists tool definitions; it does not authenticate, follow redirects, launch stdio programs or call tools. For private or authenticated servers, paste the tool list instead.
-- **GitHub repo:** paste a public GitHub repository URL, optionally with a `/tree/<branch>/<path>` link. MCPcop reads the repository tree and up to eight `SKILL.md` files, then explains each skill’s description, instructions, documented commands and referenced files. Individual files over 64 KB are skipped and the GitHub API rate limit applies. It does not clone, install or run the repository, and private repositories are not supported.
+- **GitHub URLs use the same Public URL field**: paste a public repository, `/tree/<branch>/<path>` or `/blob/<branch>/<file>` link. MCPcop checks up to eight skill instructions, plugin/package manifests or README files, with evidence and severity for matched rules. Individual files over 64 KiB are skipped; private repositories and runtime code analysis are unsupported.
 
 ## Verify without connecting to a server
 
@@ -75,6 +110,8 @@ python skills/mcp-audit/scripts/audit_mcp.py examples/risky-mcp.json
 ```
 
 The expected scores are **100**, **0** and **36**, respectively. The risky config matches `CFG-001`, `CFG-002` and `CFG-003`. Add `--json` for machine-readable findings. To try budgeting, run `python skills/context-budget/scripts/budget.py examples/clean-tools.json` (expected: approximately 113 tokens across two tools).
+
+In a standalone terminal, supply the model window yourself. For example, `python skills/context-budget/scripts/budget.py examples/clean-tools.json --limit 16000 --used 4000` reports **~0.71%** for the tool definitions and **25%** for the supplied input usage. These example values are not an account quota. Loaded tools may already be included in input usage; the report does not add them twice. No paid MCP or API key is required.
 
 ## Run the website and tester
 

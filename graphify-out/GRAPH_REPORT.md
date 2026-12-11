@@ -1,17 +1,17 @@
-# Graph Report - mcpcop  (2026-12-02)
+# Graph Report - mcpcop  (2026-12-12)
 
 ## Corpus Check
-- 61 files · ~16,789 words
+- 67 files · ~19,997 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 2, .css 1, .tgz 1)
 
 ## Summary
-- 279 nodes · 451 edges · 26 communities (16 shown, 10 thin omitted)
+- 307 nodes · 523 edges · 30 communities (14 shown, 16 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `69a8e8b8`
+- Built from commit: `9128ea35`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,8 +25,8 @@
 - MCPcop website: technical spec
 - MCPcop website: content and sections
 - /context-budget
-- /mcp-audit
-- /use-best <task>
+- mcp-audit/SKILL.md
+- use-best/SKILL.md
 - MCPcop: start here
 - CHANGELOG.md
 - install.sh script
@@ -34,57 +34,57 @@
 - VIDEO_PLAN.md
 - Sections.tsx
 - compilerOptions
-- Tester
+- Tester.tsx
 - parity.test.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `scan()` - 16 edges
 2. `compilerOptions` - 15 edges
-3. `MCPcop` - 9 edges
-4. `readBody()` - 9 edges
-5. `MCP tester spec` - 9 edges
+3. `readSkill()` - 12 edges
+4. `MCPcop` - 9 edges
+5. `readBody()` - 9 edges
 6. `scripts` - 9 edges
-7. `inspectRepo()` - 8 edges
-8. `Page()` - 8 edges
-9. `main()` - 7 edges
-10. `Results()` - 7 edges
+7. `MCP tester spec` - 9 edges
+8. `Results()` - 8 edges
+9. `Tester()` - 8 edges
+10. `inspectRepo()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Analysis (all modes)` --references--> `analyzeConfig()`  [INFERRED]
-  site/TESTER_SPEC.md → site/lib/analyze.ts
 - `Analysis (all modes)` --references--> `analyzeTools()`  [INFERRED]
+  site/TESTER_SPEC.md → site/lib/analyze.ts
+- `Analysis (all modes)` --references--> `analyzeConfig()`  [INFERRED]
   site/TESTER_SPEC.md → site/lib/analyze.ts
 - `TesterPage()` --calls--> `Tester()`  [EXTRACTED]
   site/app/tester/page.tsx → site/components/Tester.tsx
-- `Tester()` --calls--> `Results()`  [EXTRACTED]
-  site/components/Tester.tsx → site/components/Results.tsx
+- `Tester()` --calls--> `readSkill()`  [EXTRACTED]
+  site/components/Tester.tsx → site/lib/repo.ts
 - `Tester()` --calls--> `scan()`  [EXTRACTED]
   site/components/Tester.tsx → site/lib/scan.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (26 total, 10 thin omitted)
+## Communities (30 total, 16 thin omitted)
 
 ### Community 0 - "audit_mcp.py"
-Cohesion: 0.22
-Nodes (8): cost(), main(), collect_config_texts(), collect_tool_texts(), main(), scan(), score(), walk_strings()
+Cohesion: 0.10
+Nodes (19): main(), opencode_usage(), tool_list(), cell(), go_meters(), number(), task_report(), collect_config_texts() (+11 more)
 
 ### Community 1 - "inspect.ts"
-Cohesion: 0.09
-Nodes (32): POST(), runtime, Mode, modes, Analysis, analyzeConfig(), analyzeTools(), Capability (+24 more)
+Cohesion: 0.10
+Nodes (31): undici, runtime, Analysis, analyzeConfig(), analyzeTools(), Capability, catalog, noCapability (+23 more)
 
 ### Community 2 - "MCPcop design system"
 Cohesion: 0.50
 Nodes (3): Layout and interaction, Materials and type, MCPcop design system
 
 ### Community 3 - "MCP tester spec"
-Cohesion: 0.10
-Nodes (18): Development, Install in one line, MCPcop, Run the website and tester, 📸 Screenshots, 🧰 Tech stack, The three commands, Verify without connecting to a server (+10 more)
+Cohesion: 0.09
+Nodes (19): Development, Hands-on test, Install in one line, MCPcop, Run the website and tester, 📸 Screenshots, 🧰 Tech stack, The three commands (+11 more)
 
 ### Community 4 - "package.json"
 Cohesion: 0.06
-Nodes (42): ipaddr.js, lighthouse, next, @playwright/test, react-dom, tailwindcss, @tailwindcss/postcss, tsx (+34 more)
+Nodes (41): ipaddr.js, lighthouse, next, @playwright/test, react-dom, tailwindcss, @tailwindcss/postcss, tsx (+33 more)
 
 ### Community 5 - "MCPcop: agent instructions"
 Cohesion: 0.33
@@ -100,53 +100,45 @@ Nodes (3): MCPcop website: content and sections, Nav, Sections (in order)
 
 ### Community 8 - "/context-budget"
 Cohesion: 0.50
-Nodes (3): /context-budget, Rules for you (the agent), Steps
-
-### Community 9 - "/mcp-audit"
-Cohesion: 0.50
-Nodes (3): /mcp-audit, Rules for you (the agent), Steps
-
-### Community 10 - "/use-best <task>"
-Cohesion: 0.50
-Nodes (3): Rules for you (the agent), Steps, /use-best <task>
+Nodes (3): /contextskillmcp [task], Rules for you (the agent), Steps
 
 ### Community 11 - "MCPcop: start here"
 Cohesion: 0.50
 Nodes (3): Map, MCPcop: start here, What you do
 
 ### Community 14 - "repo.ts"
-Cohesion: 0.16
-Nodes (21): POST(), runtime, action(), RepoResult(), Results(), Skill(), title(), inspectRepo() (+13 more)
+Cohesion: 0.20
+Nodes (18): POST(), POST(), runtime, inspectRepo(), parseObject(), repoError, admitted(), readBody() (+10 more)
 
 ### Community 20 - "Sections.tsx"
 Cohesion: 0.11
-Nodes (26): react, Layout(), metadata, dynamic, Page(), CaseFile(), files, Copy() (+18 more)
+Nodes (25): react, Layout(), metadata, dynamic, Page(), CaseFile(), files, Copy() (+17 more)
 
 ### Community 21 - "compilerOptions"
 Cohesion: 0.11
 Nodes (17): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+9 more)
 
-### Community 22 - "Tester"
-Cohesion: 0.38
-Nodes (6): dynamic, metadata, TesterPage(), Tester(), reset(), submit()
+### Community 22 - "Tester.tsx"
+Cohesion: 0.22
+Nodes (12): dynamic, metadata, TesterPage(), action(), RepoResult(), Results(), Skill(), title() (+4 more)
 
 ## Knowledge Gaps
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `Sections.tsx` to `inspect.ts`, `package.json`, `repo.ts`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
-- **Should `inspect.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.09292929292929293 - nodes in this community are weakly interconnected._
 - **Why does `Analysis (all modes)` connect `inspect.ts` to `MCP tester spec`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
-- **Should `MCP tester spec` be split into smaller, more focused modules?**
-  _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
+- **Should `audit_mcp.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.10042283298097252 - nodes in this community are weakly interconnected._
 - **Why does `MCP tester spec` connect `MCP tester spec` to `inspect.ts`?**
-  _High betweenness centrality (0.092) - this node is a cross-community bridge._
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+- **Should `inspect.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.10121951219512196 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `Sections.tsx` to `package.json`, `Tester.tsx`?**
+  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+- **Should `MCP tester spec` be split into smaller, more focused modules?**
+  _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.05757575757575758 - nodes in this community are weakly interconnected._
-- **Should `Sections.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.10668563300142248 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05813953488372093 - nodes in this community are weakly interconnected._

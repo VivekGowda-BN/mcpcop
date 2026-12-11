@@ -27,3 +27,42 @@ for (const [name, want] of Object.entries(expected))
         want,
       );
   });
+
+test("marks local skills and files free without inventing remote prices", () => {
+  const plan = {
+    task: "inspect a fixture",
+    items: [
+      { name: "mcp-audit", kind: "skill", status: "used", chars: 40, quantity: 1, unit: "call" },
+      { name: "fixture.json", kind: "input file", status: "selected", chars: 40, quantity: 1, unit: "call" },
+      { name: "remote mcp", kind: "MCP", status: "selected", chars: 40, quantity: 1, unit: "call" },
+    ],
+  };
+  const out = execFileSync(
+    "python",
+    ["../skills/context-budget/scripts/task_report.py", "-"],
+    { encoding: "utf8", input: JSON.stringify(plan), env: { ...process.env, OPENCODE_SESSION_ID: "" } },
+  );
+  assert.match(out, /\| mcp-audit \| skill \| used \| ~10 \| 1 call \| Free \|/);
+  assert.match(out, /\| fixture\.json \| input file \| selected \| ~10 \| 1 call \| Free \|/);
+  assert.match(out, /\| remote mcp \| MCP \| selected \| ~10 \| 1 call \| Unknown \|/);
+});
+
+test("redacts hardcoded secrets in scanner output", () => {
+  const audit = JSON.parse(
+    execFileSync(
+      "python",
+      ["../skills/mcp-audit/scripts/audit_mcp.py", "../examples/risky-mcp.json", "--json"],
+      { encoding: "utf8" },
+    ),
+  );
+  assert.equal(
+    audit.findings.find((f: { rule: string }) => f.rule === "CFG-002").evidence,
+    "[credential redacted]",
+  );
+  const human = execFileSync(
+    "python",
+    ["../skills/mcp-audit/scripts/scan.py", "../examples/risky-mcp.json", "--human"],
+    { encoding: "utf8" },
+  );
+  assert.ok(!human.includes("ghp_") && human.includes("[redacted]"));
+});

@@ -1,20 +1,18 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { maxBytes, scan, tooLarge } from "../lib/scan";
-import type { RepoReport } from "../lib/repo";
+import { readSkill, type RepoReport, type SkillReport } from "../lib/repo";
 import Results from "./Results";
 import { copy, examples } from "../lib/content";
 
-type Mode = "paste" | "url" | "repo";
-const modes: Mode[] = ["paste", "url", "repo"];
+type Mode = "url" | "paste";
 
 export default function Tester() {
-  const [mode, setMode] = useState<Mode>("paste"),
+  const [mode, setMode] = useState<Mode>("url"),
     [input, setInput] = useState(""),
-    [url, setUrl] = useState(""),
-    [repoUrl, setRepoUrl] = useState("");
+    [url, setUrl] = useState("");
   const [result, setResult] = useState<
-      ReturnType<typeof scan> | RepoReport | null
+      ReturnType<typeof scan> | RepoReport | {kind:"document"; document:SkillReport} | null
     >(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -39,7 +37,10 @@ export default function Tester() {
   }, []);
   useEffect(() => {
     const file = new URLSearchParams(window.location.search).get("example");
-    if (file && examples.some(([, name]) => name === file)) void example(file);
+    if (file && examples.some(([, name]) => name === file)) {
+      setMode("paste");
+      void example(file);
+    }
     return () => { generation.current++; };
   }, [example]);
   async function submit() {
@@ -49,18 +50,11 @@ export default function Tester() {
     try {
       let output;
       if (mode === "url") {
-        const response = await fetch("/api/inspect", {
+        const github = ["github.com","www.github.com"].includes(new URL(url).hostname.toLowerCase());
+        const response = await fetch(github ? "/api/repo" : "/api/inspect", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ url }),
-        });
-        output = await response.json();
-        if (!response.ok) throw Error(output.error);
-      } else if (mode === "repo") {
-        const response = await fetch("/api/repo", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: repoUrl }),
         });
         output = await response.json();
         if (!response.ok) throw Error(output.error);
@@ -71,9 +65,15 @@ export default function Tester() {
         try {
           data = JSON.parse(input);
         } catch {
-          throw Error("Enter valid JSON or load an example.");
+          if (!/^\s*(---|#)/.test(input))
+            throw Error("Enter valid JSON, a SKILL.md document or load an example.");
         }
-        output = scan(data);
+        if (data === undefined) {
+          output = {kind:"document", document:readSkill("pasted-skill.md", input)};
+        } else {
+          const manifest = data && typeof data.name === "string" && !("tools" in data || "servers" in data || "mcpServers" in data);
+          output = manifest ? {kind:"document", document:readSkill("plugin.json", input)} : scan(data);
+        }
       }
       if (n === generation.current) setResult(output);
     } catch (e) {
@@ -86,19 +86,23 @@ export default function Tester() {
   return (
     <section id="tester">
       <div className="desk-intro"><small>{copy.tester[0]}</small>
-      <h1>{copy.tester[1]}</h1><p>Bring a tools list, server config, public HTTPS endpoint or GitHub repository. Get a plain-language explanation of what it can do, how it does it, and the exact evidence behind each finding.</p><p className="desk-note">{copy.static}</p></div>
-      <div className="panel">
+      <h1>{copy.tester[1]}</h1>
+      <h2>Read what it declares. See what it can touch.</h2>
+      <p>Inspect a skill, plugin, repository or MCP endpoint. See how it connects or runs, and which passages deserve a closer look. No installation required.</p>
+      <a className="button" href="#scan-input">Test your skill / MCP / repo / plugin ↓</a></div>
+      <div className="panel" id="scan-input" tabIndex={-1}>
+        <small>INSPECTION INPUT</small><h2>What would you like to check?</h2>
         <div className="tabs" aria-label="Inspection mode">
-          {modes.map((value, i) => (
+          {(["url","paste"] as const).map(value => (
             <button
-              key={copy.mode[i]}
+              key={value}
               aria-pressed={mode === value}
               onClick={() => {
                 reset();
                 setMode(value);
               }}
             >
-              {copy.mode[i]}
+              {value === "url" ? "Public URL" : "Paste JSON / skill"}
             </button>
           ))}
         </div>
@@ -110,9 +114,9 @@ export default function Tester() {
         >
           {mode === "url" ? (
             <>
-              <p>{copy.remote}</p>
+              <p>Paste a public GitHub skill, plugin or repository URL, or a public HTTPS MCP endpoint.</p>
               <label>
-                Server URL
+                Repository or server URL
                 <input
                   required
                   type="url"
@@ -121,24 +125,7 @@ export default function Tester() {
                     reset();
                     setUrl(e.target.value);
                   }}
-                  placeholder="https://example.org/mcp"
-                />
-              </label>
-            </>
-          ) : mode === "repo" ? (
-            <>
-              <p>{copy.repo}</p>
-              <label>
-                GitHub repository
-                <input
-                  required
-                  type="url"
-                  value={repoUrl}
-                  onChange={(e) => {
-                    reset();
-                    setRepoUrl(e.target.value);
-                  }}
-                  placeholder="https://github.com/VivekGowda-BN/mcpcop"
+                  placeholder="https://github.com/owner/project"
                 />
               </label>
             </>
@@ -157,7 +144,7 @@ export default function Tester() {
                 ))}
               </div>
               <label>
-                Tool definitions or config
+                Tool definitions, config, plugin manifest or SKILL.md
                 <textarea
                   rows={7}
                   spellCheck={false}
@@ -174,11 +161,7 @@ export default function Tester() {
           <button type="submit" disabled={busy}>
             {busy
               ? "Inspecting…"
-              : mode === "url"
-                ? "Inspect server"
-                : mode === "repo"
-                  ? "Explain repository"
-                  : "Scan"}
+              : "Scan"}
           </button>
         </form>
         {error && <p role="alert">{error}</p>}

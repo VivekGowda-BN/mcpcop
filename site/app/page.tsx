@@ -3,20 +3,16 @@ import {
   Explainer,
   Commands,
   Install,
-  Compare,
-  Recording,
   Faq,
 } from "../components/Sections";
 export const dynamic = "force-dynamic";
 export default function Page() {
   return (
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <Hero />
-      <Explainer />
-      <Commands />
       <Install />
-      <Compare />
-      <Recording />
+      <Commands />
+      <Explainer />
       <Faq />
     </main>
   );

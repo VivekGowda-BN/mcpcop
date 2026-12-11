@@ -9,6 +9,9 @@ execFileSync("tar", [
   "skills/mcp-audit/SKILL.md", "skills/mcp-audit/scripts/audit_mcp.py",
   "skills/mcp-audit/rules/risk-rules.json", "skills/use-best/SKILL.md",
   "skills/context-budget/SKILL.md", "skills/context-budget/scripts/budget.py",
+  "skills/context-budget/scripts/task_report.py", "skills/mcp-audit/scripts/scan.py",
+  "commands/bestskillmcp.md", "commands/scanskillmcp.md",
+  "commands/skillmcpscan.md", "commands/contextskillmcp.md",
 ]);
 for (const [source, name] of [
   ["LICENSE", "LICENSE"],

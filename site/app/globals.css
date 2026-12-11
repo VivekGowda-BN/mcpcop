@@ -39,7 +39,7 @@ small, .file-meta, .colophon, .file-tab { font-size: 12px; letter-spacing: .025e
 section { padding: clamp(46px,6vw,88px) 0; border-bottom: 1px solid var(--rule); }
 section > small, .hero-copy > small, .desk-intro > small, #problem small { display: block; color: var(--pine); margin-bottom: 16px; }
 section > p, #problem p, .desk-intro p { margin-top: 18px; }
-.hero { display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); gap: 36px clamp(32px,7vw,112px); align-items: center; padding-top: clamp(52px,7vw,110px); padding-bottom: 0; }
+.hero { display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); gap: 24px clamp(32px,7vw,112px); align-items: center; padding-top: 12px; padding-bottom: 0; }
 .hero-mark { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; color: var(--pine); }
 .hero-mark img { width: 56px; height: 56px; }
 .hero-mark span { display: flex; flex-direction: column; gap: 2px; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
@@ -73,7 +73,14 @@ button:disabled { cursor: wait; opacity: .65; }
 .case-tools { border-top: 1px solid var(--ink); padding-top: 10px; }
 .case-tools button { min-width: 44px; padding: 6px; font-size: 18px; }
 .case-tools button + button { margin-left: 5px; }
-#tester { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(24px,6vw,84px); align-items: start; }
+#tester { max-width: 880px; margin-inline: auto; padding-top: 20px; overflow-wrap: anywhere; }
+#tester .desk-intro { padding: 12px 0 28px; }
+#tester .desk-intro h2 { max-width: 40ch; font-size: clamp(20px,2.2vw,28px); line-height: 1.25; }
+#tester .desk-intro h2 { margin-top: 12px; font: 600 clamp(18px,3vw,24px)/1.3 system-ui,sans-serif; letter-spacing: -.02em; }
+#tester .desk-intro .button { margin-top: 16px; }
+#scan-input { scroll-margin-top: 16px; }
+#scan-input > h2 { font-size: clamp(26px,4vw,42px); margin: 8px 0 20px; }
+.artifact-finding { padding: 12px 0; border-top: 1px solid #718177; }
 #tester h1 { max-width: 12ch; font-size: clamp(52px,5.5vw,78px); }
 .desk-note { font-size: 14px; padding-left: 14px; border-left: 3px solid var(--brand); }
 #tester > .panel { background: #202d28; color: white; border: 1px solid #16241c; padding: clamp(18px,3vw,36px); border-radius: 8px; }
@@ -180,17 +187,16 @@ footer button { margin-left: auto; }
   header nav { order: 3; width: 100%; flex-wrap: wrap; gap: 0 18px; }
   .hero { gap: 28px; }
   .explainer { grid-template-columns: 1fr; }
-  #tester { grid-template-columns: .78fr 1.22fr; gap: 20px; }
 }
 @media(max-width:680px) {
   header, main, footer { width: calc(100% - 32px); }
   header nav { gap: 0 14px; }
   header nav a { font-size: 13px; }
-  .hero,#tester,.chapter { grid-template-columns: minmax(0,1fr); }
+  .hero,.chapter { grid-template-columns: minmax(0,1fr); }
   .review-notes { display: block; }
   .review-notes .grid { grid-template-columns: 1fr; }
   .review-notes section + section { padding-top: 18px; }
-  .hero { padding-top: 36px; }
+  .hero { padding-top: 12px; }
   h1 { font-size: clamp(52px,12vw,74px); max-width: 12ch; }
   .colophon { align-items: start; gap: 12px; font-size: 10px; }
   .colophon span:last-child { text-align: right; }

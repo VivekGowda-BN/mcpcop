@@ -7,7 +7,7 @@ export default function Copy({showCommand=false}:{showCommand?:boolean}) {
   useEffect(()=>{
     const address=new URL(project.bundle,window.location.origin);
     if (/^https?:\/\/[a-z0-9.:[\]-]+\/mcpcop-skills\.tgz$/i.test(address.href))
-      setCommand(`curl -fLo mcpcop-skills.tgz '${address.href}' && mkdir -p .agents && tar -xzkf mcpcop-skills.tgz -C .agents`);
+      setCommand(`curl -fLo mcpcop-skills.tgz '${address.href}' && mkdir -p .opencode && tar -xzf mcpcop-skills.tgz -C .opencode`);
   },[]);
   return (
     <>{showCommand&&<pre>{command||project.bundle}</pre>}<button disabled={!command}

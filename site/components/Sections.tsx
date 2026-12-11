@@ -23,7 +23,6 @@ export function Navbar() {
             {text}
           </a>
         ))}
-        {project.github && <a href={project.github}>GitHub</a>}
       </nav>
       <a className="button nav-tester" href="/tester">Open tester ↗</a>
     </header>
@@ -44,16 +43,15 @@ export function Hero() {
         <div className="hero-command">
           <span>Start with</span>
           <a href="#commands">
-            <code>/mcp-audit</code>
+             <code>/bestskillmcp</code>
           </a>
-          <span>— it explains what the server can do and how.</span>
+          <span>— choose the right skills for your task.</span>
         </div>
         <div className="actions">
           <a className="button" href="/tester">
             Try the tester ↗
           </a>
           <a className="text-link" href="#install">Install in one line</a>
-          {project.github && <a href={project.github}>Star on GitHub</a>}
         </div>
       </div>
       <CaseFile />
@@ -107,7 +105,7 @@ export function Commands() {
         <article id={`chapter-${i + 1}`} className="chapter" key={name}>
           <div>
             <small>
-              0{i + 1} / {["Inspect", "Select", "Weigh"][i]}
+              0{i + 1} / {["Select", "Inspect", "Budget"][i]}
             </small>
             <h3>
               <code>{name}</code>
@@ -129,7 +127,7 @@ export function Install() {
       <p>{intro}</p>
       <Copy showCommand />
       <p className="install-next">
-        Then ask your agent: <code>/mcp-audit</code>
+        Try in OpenCode: <code>/bestskillmcp review this project’s navigation</code>
       </p>
       <p>{after}</p>
     </section>
@@ -185,13 +183,6 @@ export function Footer() {
         <a href="/#install">Install</a>
         <a href="/LICENSE.txt">License</a>
         <a href="/SECURITY.txt">Security policy</a>
-        {project.github && (
-          <>
-            <a href={project.github}>GitHub</a>
-            <a href={`${project.github}/releases`}>Releases</a>
-            <a href={`${project.github}/issues`}>Issues</a>
-          </>
-        )}
       </nav>
       <p>{copy.privacy}</p>
       <Copy />

@@ -67,6 +67,8 @@ def scan(items, scopes):
                 ev = text[s:m.end() + 20].replace("\n", " ")
                 if rule["id"] == "HID-001":
                     ev = "(invisible character U+%04X found)" % ord(m.group(0)[0])
+                elif rule["id"] == "CFG-002":
+                    ev = "[credential redacted]"
                 findings.append({"rule": rule["id"], "severity": rule["severity"], "title": rule["title"],
                                  "where": where, "evidence": ev[:120], "why": rule["why"]})
     return findings
