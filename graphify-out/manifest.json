@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797015170.6952307,
-    "seen": 1797015261.5356185,
-    "ast_hash": "b930e045c7e364e9efe98046fcb4c323",
+    "mtime": 1797015719.5908275,
+    "seen": 1797015785.0187633,
+    "ast_hash": "77021ccccaca7fa0fedc0ef14d70320a",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "skills/mcp-audit/SKILL.md": {
-    "mtime": 1797012276.9146402,
-    "seen": 1797015122.4515822,
-    "ast_hash": "7053e0fbb400b2cf5feb4be051894993",
+    "mtime": 1797015719.5908275,
+    "seen": 1797015785.0187995,
+    "ast_hash": "d1c4b85cbf3c56120964734e68b5e725",
     "semantic_hash": ""
   },
   "skills/use-best/SKILL.md": {
