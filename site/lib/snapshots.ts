@@ -16,6 +16,18 @@ export type Snapshot = {
 
 export const snapshots: Snapshot[] = [
   {
+    id: "github-mcp-server",
+    name: "GitHub MCP Server",
+    repo: "github/github-mcp-server",
+    ref: "4a307cb0dcac677c66d1df04b346a3745bcceefb",
+    scanned: "12 Dec 2026",
+    files: 8,
+    candidates: 25,
+    matches: 0,
+    levels: {},
+    rules: [],
+  },
+  {
     id: "ui-ux-pro-max",
     name: "UI UX Pro Max",
     repo: "nextlevelbuilder/ui-ux-pro-max-skill",
@@ -38,17 +50,5 @@ export const snapshots: Snapshot[] = [
     matches: 12,
     levels: { high: 4, medium: 8 },
     rules: ["CFG-001", "EX-001", "PRM-001", "SHD-001"],
-  },
-  {
-    id: "github-mcp-server",
-    name: "GitHub MCP Server",
-    repo: "github/github-mcp-server",
-    ref: "4a307cb0dcac677c66d1df04b346a3745bcceefb",
-    scanned: "12 Dec 2026",
-    files: 8,
-    candidates: 25,
-    matches: 0,
-    levels: {},
-    rules: [],
   },
 ];

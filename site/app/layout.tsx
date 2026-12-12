@@ -1,5 +1,6 @@
 import "./globals.css";
-import { Footer, Navbar } from "../components/Sections";
+import Navbar from "../components/Navbar";
+import { Footer } from "../components/Sections";
 
 export const metadata = {
   title: {

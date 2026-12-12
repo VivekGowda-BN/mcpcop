@@ -24,9 +24,23 @@ try {
     assert.deepEqual(await page.locator("main > section").evaluateAll(els => els.map(el => el.id)), ["top","install","commands","how","faq"]);
     assert.equal(await page.locator('a[href*="github.com"]').count(), 0);
     const report = page.getByRole("complementary", {name:"Repository scan snapshots"});
-    await report.getByRole("heading",{name:"UI UX Pro Max"}).waitFor();
+    await report.getByRole("heading",{name:"GitHub MCP Server"}).waitFor();
+    assert.equal(await page.locator("header").getAttribute("data-scrolled"), "false");
+    const brandMark = page.locator("header .brand img");
+    assert.equal(await brandMark.count(), 1);
+    assert.ok(await brandMark.evaluate(el => el.naturalWidth > 0));
     await page.getByLabel("Install for").selectOption("Cursor");
     assert.match(await page.locator(".installer code").innerText(), /--agent cursor --copy -y$/);
+    await page.locator("#install").scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector("header")?.getAttribute("data-scrolled") === "true");
+    await page.waitForFunction(() => parseFloat(getComputedStyle(document.querySelector("header .header-inner")).borderRadius) > 0);
+    const headerStyle = await page.locator("header .header-inner").evaluate((el) => ({
+      radius: getComputedStyle(el).borderRadius,
+      blur: getComputedStyle(el).backdropFilter,
+    }));
+    assert.notEqual(headerStyle.radius, "0px");
+    assert.match(headerStyle.blur, /blur/);
+    assert.ok(await page.locator(".review-map").isVisible());
     const testerLink = page.locator("header").getByRole("link", {name:"Open tester"});
     await testerLink.click();
     await page.getByRole("heading",{level:1,name:/Inspect what you/}).waitFor();
@@ -48,6 +62,7 @@ try {
         .evaluate((e) => getComputedStyle(e).outlineWidth === "3px"),
     );
     await page.keyboard.press("Tab");
+    await page.emulateMedia({ reducedMotion: "reduce" });
     for (const [i, section] of (
       await page.locator("main section,footer").all()
     ).entries()) {
@@ -58,9 +73,10 @@ try {
         timeout: 20000,
       });
     }
-    await page.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await report.evaluate(el=>getComputedStyle(el).animationName),"none");
-    await report.getByRole("button",{name:"Next sample"}).click();
+    await report.getByRole("button",{name:"Next scan"}).click();
+    await report.getByRole("heading",{name:"UI UX Pro Max"}).waitFor();
+    await report.getByRole("button",{name:"Next scan"}).click();
     await report.getByRole("heading",{name:"MCP reference servers"}).waitFor();
     await report.getByRole("link",{name:"Inspect this revision"}).click();
     await page.waitForFunction(() => document.querySelector("input")?.value.includes("modelcontextprotocol/servers/tree/"));

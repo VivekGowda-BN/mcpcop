@@ -22,7 +22,7 @@ export default function CaseFile() {
     <aside className="report" aria-label="Repository scan snapshots">
       <div className="report-head">
         <span>Repository scan</span>
-        <span>{sample.scanned}</span>
+        <span>rev {sample.ref.slice(0, 8)}</span>
       </div>
 
       <div className="report-main" aria-live="polite">
@@ -62,9 +62,13 @@ export default function CaseFile() {
               const rule = rules.rules.find((item) => item.id === id);
               return (
                 <li key={id} data-severity={rule?.severity ?? "low"}>
-                  <code>{id}</code>
-                  <span>{rule?.title ?? "Matched rule"}</span>
-                  <em>{rule?.severity ?? "low"}</em>
+                  <span className="finding-name">
+                    {rule?.title ?? "Matched rule"}
+                  </span>
+                  <span className="finding-meta">
+                    <code>{id}</code>
+                    <em>{rule?.severity ?? "low"}</em>
+                  </span>
                 </li>
               );
             })}
@@ -77,8 +81,18 @@ export default function CaseFile() {
         )}
 
         <p className="report-note">
-          Static matches, not confirmed exploits. Matches can include
-          documentation examples. Revision {sample.ref.slice(0, 8)}.
+          {sample.matches ? (
+            <>
+              <strong>A match is a line to review, not a verdict.</strong>{" "}
+              Matches can include documentation examples. Scanned{" "}
+              {sample.scanned}.
+            </>
+          ) : (
+            <>
+              Scanned {sample.scanned}. Static checks cannot see runtime
+              behavior or later changes.
+            </>
+          )}
         </p>
       </div>
 
@@ -94,7 +108,7 @@ export default function CaseFile() {
             type="button"
             onClick={() => setIndex((index + 1) % snapshots.length)}
           >
-            Next sample
+            Next scan
           </button>
         </div>
       </div>

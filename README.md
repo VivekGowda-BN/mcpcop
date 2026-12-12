@@ -14,7 +14,7 @@ Review a public GitHub repository, public MCP endpoint or Markdown skill file be
 
 ## 📸 Screenshots
 
-[![Homepage showing the UI UX Pro Max repository scan](docs/images/home.webp)](https://mcpcop.vercel.app/)
+[![Homepage showing the GitHub MCP Server repository scan](docs/images/home.webp)](https://mcpcop.vercel.app/)
 
 <details>
 <summary>Tester</summary>

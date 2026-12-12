@@ -3,34 +3,12 @@ import {
   commands,
   copy,
   faq,
-  navigation,
   project,
   steps,
 } from "../lib/content";
 import CaseFile from "./CaseFile";
 import Copy from "./Copy";
-
-export function Navbar() {
-  return (
-    <header className="site-header">
-      <div className="shell header-inner">
-        <a className="brand" href="/" aria-label="MCPcop home">
-          <span>MCP</span><span className="brand-cop">cop</span>
-        </a>
-        <nav className="section-nav" aria-label="Sections">
-          {navigation.map(([id, text]) => (
-            <a key={id} href={`/#${id}`}>
-              {text}
-            </a>
-          ))}
-        </nav>
-        <a className="button button-ink header-action" href="/tester">
-          Open tester
-        </a>
-      </div>
-    </header>
-  );
-}
+import ReviewMap from "./ReviewMap";
 
 export function Hero() {
   return (
@@ -133,39 +111,42 @@ export function Commands() {
 export function Explainer() {
   return (
     <section id="how">
-      <div className="shell split">
-        <div className="section-copy">
-          <p className="kicker">How it reviews</p>
-          <h2>What the review covers.</h2>
-          <p>
-            An MCP server, skill, or plugin can add instructions, files, network
-            calls, and commands to your agent. MCPcop reads the declarations; it
-            does not run them.
-          </p>
-          <p className="limits">
-            <strong>Where the checks stop.</strong> Static checks cannot see
-            runtime output, later changes, or behavior that only appears after a
-            tool call. A clean result means no issues were found by these
-            checks, not that an integration is safe.
-          </p>
-        </div>
-        <div>
-          <h3 className="list-title">What it checks</h3>
-          <div className="checks">
-            {checks.map(([name, desc]) => (
-              <article className="check" key={name}>
-                <h4>{name}</h4>
-                <p>{desc}</p>
-              </article>
-            ))}
+      <div className="shell">
+        <div className="split">
+          <div className="section-copy">
+            <p className="kicker">How it reviews</p>
+            <h2>What the review covers.</h2>
+            <p>
+              An MCP server, skill, or plugin can add instructions, files,
+              network calls, and commands to your agent. MCPcop reads the
+              declarations; it does not run them.
+            </p>
+            <p className="limits">
+              <strong>Where the checks stop.</strong> Static checks cannot see
+              runtime output, later changes, or behavior that only appears
+              after a tool call. A clean result means no issues were found by
+              these checks, not that an integration is safe.
+            </p>
           </div>
-          <h3 className="list-title">Your review loop</h3>
-          <ol className="steps">
-            {steps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
+          <div>
+            <h3 className="list-title">What it checks</h3>
+            <div className="checks">
+              {checks.map(([name, desc]) => (
+                <article className="check" key={name}>
+                  <h4>{name}</h4>
+                  <p>{desc}</p>
+                </article>
+              ))}
+            </div>
+            <h3 className="list-title">Your review loop</h3>
+            <ol className="steps">
+              {steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
         </div>
+        <ReviewMap />
       </div>
     </section>
   );
@@ -203,7 +184,10 @@ export function Footer() {
         <div className="footer-top">
           <div>
             <a className="brand" href="/" aria-label="MCPcop home">
-              <span>MCP</span><span className="brand-cop">cop</span>
+              <span className="brand-word">
+                <span>MCP</span>
+                <span className="brand-cop">cop</span>
+              </span>
             </a>
             <p>
               Static checks for MCP servers, skills, and plugins. Nothing is

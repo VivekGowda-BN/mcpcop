@@ -10,7 +10,7 @@ Next.js (App Router, TypeScript), Tailwind CSS, three, @react-three/fiber, @reac
 site/
   app/            layout.tsx, page.tsx, globals.css
   app/api/inspect/route.ts      server URL inspection (TESTER_SPEC.md)
-  components/     Navbar, Hero, Problem, Tester, Recording, Commands, Checks, HowItWorks, Limits, Install, Compare, Faq, Footer, Scene
+  components/     Navbar, Sections, CaseFile, ReviewMap, Copy, Tester
   lib/            content.ts (ALL copy, links, install lines, video chapters, TODOs)
                   scan.ts (TypeScript port of the scanner), ssrf.ts, risk-rules.json (synced)
   scripts/        sync-rules.mjs (copies ../skills/mcp-audit/rules/risk-rules.json and ../examples/*.json into site/)
