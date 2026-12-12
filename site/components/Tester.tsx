@@ -1,172 +1,92 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { maxBytes, scan, tooLarge } from "../lib/scan";
-import { readSkill, type RepoReport, type SkillReport } from "../lib/repo";
+import { useEffect, useRef, useState } from "react";
 import Results from "./Results";
-import { copy, examples } from "../lib/content";
+import { parseRepoUrl, readSkill } from "../lib/repo";
+import { snapshots } from "../lib/snapshots";
+import type { ComponentProps } from "react";
 
-type Mode = "url" | "paste";
+const modes = { repo: "GitHub repository", mcp: "MCP endpoint", file: "Skill file" };
+type Mode = keyof typeof modes;
+type Result = ComponentProps<typeof Results>["result"];
 
 export default function Tester() {
-  const [mode, setMode] = useState<Mode>("url"),
-    [input, setInput] = useState(""),
-    [url, setUrl] = useState("");
-  const [result, setResult] = useState<
-      ReturnType<typeof scan> | RepoReport | {kind:"document"; document:SkillReport} | null
-    >(null),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const generation = useRef(0);
-  function reset() {
-    generation.current++;
-    setResult(null);
-    setError("");
-    setBusy(false);
-  }
-  const example = useCallback(async (file: string) => {
-    reset();
-    const n = generation.current;
-    try {
-      const response = await fetch(`/examples/${file}.json`);
-      if (!response.ok) throw Error();
-      const text = await response.text();
-      if (n === generation.current) setInput(text);
-    } catch {
-      if (n === generation.current) setError("Could not load the example.");
-    }
-  }, []);
+  const [mode, setMode] = useState<Mode>("repo");
+  const [urls, setUrls] = useState({ repo: "", mcp: "" });
+  const [file, setFile] = useState<File | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const request = useRef<AbortController | null>(null);
   useEffect(() => {
-    const file = new URLSearchParams(window.location.search).get("example");
-    if (file && examples.some(([, name]) => name === file)) {
-      setMode("paste");
-      void example(file);
-    }
-    return () => { generation.current++; };
-  }, [example]);
+    const sample = snapshots.find(s => s.id === new URLSearchParams(location.search).get("sample"));
+    if (sample) setUrls({ repo: `https://github.com/${sample.repo}/tree/${sample.ref}`, mcp: "" });
+    return () => request.current?.abort();
+  }, []);
+
+  function reset() {
+    request.current?.abort();
+    setBusy(false);
+    setError("");
+    setResult(null);
+  }
   async function submit() {
     reset();
-    const n = generation.current;
+    const controller = new AbortController();
+    request.current = controller;
     setBusy(true);
     try {
-      let output;
-      if (mode === "url") {
-        const github = ["github.com","www.github.com"].includes(new URL(url).hostname.toLowerCase());
-        const response = await fetch(github ? "/api/repo" : "/api/inspect", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url }),
-        });
-        output = await response.json();
-        if (!response.ok) throw Error(output.error);
+      let report: Result;
+      if (mode === "file") {
+        if (!file || !/\.md$/i.test(file.name)) throw Error("Choose a Markdown (.md) skill file.");
+        if (file.size > 65536) throw Error("Choose a skill file no larger than 64 KiB.");
+        const text = await file.text();
+        if (!text.trim() || text.includes("\0")) throw Error("Choose a non-empty Markdown text file.");
+        report = { kind: "document", document: { ...readSkill(file.name, text), kind: "Agent skill" } };
       } else {
-        if (new TextEncoder().encode(input).length > maxBytes)
-          throw Error(tooLarge);
-        let data;
-        try {
-          data = JSON.parse(input);
-        } catch {
-          if (!/^\s*(---|#)/.test(input))
-            throw Error("Enter valid JSON, a SKILL.md document or load an example.");
-        }
-        if (data === undefined) {
-          output = {kind:"document", document:readSkill("pasted-skill.md", input)};
-        } else {
-          const manifest = data && typeof data.name === "string" && !("tools" in data || "servers" in data || "mcpServers" in data);
-          output = manifest ? {kind:"document", document:readSkill("plugin.json", input)} : scan(data);
-        }
+        const url = urls[mode].trim();
+        if (mode === "repo") parseRepoUrl(url);
+        const response = await fetch(mode === "repo" ? "/api/repo" : "/api/inspect", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }), signal: controller.signal,
+        });
+        const body = await response.json();
+        if (!response.ok) throw Error(body.error || "Could not inspect this URL.");
+        report = body;
       }
-      if (n === generation.current) setResult(output);
+      if (!controller.signal.aborted) setResult(report);
     } catch (e) {
-      if (n === generation.current)
-        setError(e instanceof Error ? e.message : "Inspection failed.");
+      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Inspection failed.");
     } finally {
-      if (n === generation.current) setBusy(false);
+      if (!controller.signal.aborted) setBusy(false);
     }
   }
-  return (
-    <section id="tester">
-      <div className="desk-intro"><small>{copy.tester[0]}</small>
-      <h1>{copy.tester[1]}</h1>
-      <h2>Read what it declares. See what it can touch.</h2>
-      <p>Inspect a skill, plugin, repository or MCP endpoint. See how it connects or runs, and which passages deserve a closer look. No installation required.</p>
-      <a className="button" href="#scan-input">Test your skill / MCP / repo / plugin ↓</a></div>
-      <div className="panel" id="scan-input" tabIndex={-1}>
-        <small>INSPECTION INPUT</small><h2>What would you like to check?</h2>
-        <div className="tabs" aria-label="Inspection mode">
-          {(["url","paste"] as const).map(value => (
-            <button
-              key={value}
-              aria-pressed={mode === value}
-              onClick={() => {
-                reset();
-                setMode(value);
-              }}
-            >
-              {value === "url" ? "Public URL" : "Paste JSON / skill"}
-            </button>
-          ))}
-        </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void submit();
-          }}
-        >
-          {mode === "url" ? (
-            <>
-              <p>Paste a public GitHub skill, plugin or repository URL, or a public HTTPS MCP endpoint.</p>
-              <label>
-                Repository or server URL
-                <input
-                  required
-                  type="url"
-                  value={url}
-                  onChange={(e) => {
-                    reset();
-                    setUrl(e.target.value);
-                  }}
-                  placeholder="https://github.com/owner/project"
-                />
-              </label>
-            </>
-          ) : (
-            <>
-              <p>{copy.paste}</p>
-              <div className="examples">
-                {examples.map(([label, file]) => (
-                  <button
-                    key={file}
-                    type="button"
-                    onClick={() => void example(file)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <label>
-                Tool definitions, config, plugin manifest or SKILL.md
-                <textarea
-                  rows={7}
-                  spellCheck={false}
-                  value={input}
-                  onChange={(e) => {
-                    reset();
-                    setInput(e.target.value);
-                  }}
-                  placeholder='{"tools": []}'
-                />
-              </label>
-            </>
-          )}
-          <button type="submit" disabled={busy}>
-            {busy
-              ? "Inspecting…"
-              : "Scan"}
-          </button>
-        </form>
-        {error && <p role="alert">{error}</p>}
-        {result && <Results result={result} />}
+  return <section id="tester">
+    <div className="desk-intro"><small>WORKSPACE / INSPECT</small>
+      <h1>Inspection desk<span>.</span></h1>
+      <p>Read the instructions, permissions and connections an integration declares before giving it access to your agent.</p>
+    </div>
+    <div className="panel" id="scan-input" tabIndex={-1}>
+      <small>01 / SOURCE</small><h2>What are you inspecting?</h2>
+      <div className="tabs" role="group" aria-label="Source type">
+        {(Object.keys(modes) as Mode[]).map(key => <button key={key} aria-pressed={mode === key}
+          onClick={() => { if (mode !== key) { reset(); setFile(null); setMode(key); } }}>{modes[key]}</button>)}
       </div>
-    </section>
-  );
+      <form onSubmit={e => { e.preventDefault(); void submit(); }}>
+        {mode === "file" ? <>
+          <label>Markdown skill file<input type="file" required accept=".md,text/markdown"
+            onChange={e => { reset(); setFile(e.target.files?.[0] ?? null); }} /></label>
+          <p>Up to 64 KiB. Checked in this browser; the file is never uploaded.</p>
+        </> : <>
+          <label>{modes[mode]} URL<input type="url" required value={urls[mode]}
+            placeholder={mode === "repo" ? "https://github.com/owner/repository" : "https://server.example/mcp"}
+            onChange={e => { reset(); setUrls({ ...urls, [mode]: e.target.value }); }} /></label>
+          <p>{mode === "repo" ? "Public repositories, directories and supported files. No cloning or installation." : "Public HTTPS endpoints only. Reads tool definitions without calling a tool. No credentials needed."}</p>
+        </>}
+        <button type="submit" disabled={busy}>{busy ? "Inspecting…" : "Run inspection"}</button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+      {busy && <p role="status">Reading declarations…</p>}
+      {result && <Results result={result} />}
+    </div>
+  </section>;
 }

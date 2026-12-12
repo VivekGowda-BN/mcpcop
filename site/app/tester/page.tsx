@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "MCP tester",
   description:
-    "Review a pasted tools list or plugin manifest, inspect a public HTTPS MCP server, or check a skill or repository on public GitHub.",
+    "Inspect a public GitHub repository, a public HTTPS MCP endpoint, or a local Markdown skill file.",
 };
 
 export default function TesterPage() {

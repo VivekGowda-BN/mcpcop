@@ -1,18 +1,18 @@
 # MCP tester spec
 
-Purpose: anyone can paste an MCP server's tool list, enter its URL, or point at a public GitHub repository and see what it can do, how it works, and which risks were found.
+Purpose: inspect a public GitHub repository, a public MCP endpoint, or a local Markdown skill file.
 
 ## Honest framing (show in the UI)
 "Static pattern checks. 'No issues found' does not mean safe. MCPcop never calls your server's tools." The level labels come from risk-rules.json: No issues found by these checks / Low / Medium / High / Critical risk. Never show "Safe".
 
-## Mode 1: Paste JSON (default, fully in the browser, nothing sent anywhere)
-Accepts a `tools/list` result (`{"tools":[...]}`, `{"result":{"tools":[...]}}`, or a bare array) or an MCP config (`{"mcpServers":{...}}`). Runs `lib/scan.ts`. Show "Runs in your browser. Nothing is uploaded." Three example buttons load `examples/poisoned-tools.json`, `clean-tools.json`, `risky-mcp.json`.
+## Skill file (fully in the browser)
+Accept one non-empty `.md` text file up to 64 KiB. Read the selected file locally and pass it to `readSkill`. Do not upload it, render it as HTML, or execute instructions from it.
 
 ## Mode 2: Server URL (remote MCP servers over HTTP only)
 Route `POST /api/inspect` with `{ "url": "https://..." }`.
-Flow: validate -> JSON-RPC `initialize` -> `notifications/initialized` -> `tools/list` (follow `nextCursor`, max 5 pages) -> run the same scanner on the returned tools -> return findings. Parse both `application/json` and `text/event-stream` responses. Send `Accept: application/json, text/event-stream`. Never send `tools/call` or any other method. No auth headers in v1; servers that need login can be tested with Mode 1. Stdio servers (`npx ...`) cannot be tested by URL; tell the user to paste their tools list or use the skill locally.
+Flow: validate -> JSON-RPC `initialize` -> `notifications/initialized` -> `tools/list` (follow `nextCursor`, max 5 pages) -> run the shared scanner -> return findings. Parse both `application/json` and `text/event-stream`. No credentials, tool calls or process launches. For private or stdio servers use the local skill on an exported tools list.
 
-## Mode 3: GitHub repo (public skills only)
+## GitHub repository (default)
 Route `POST /api/repo` with `{ "url": "https://github.com/owner/repo" }`, optionally `.../tree/<branch>/<path>`. Flow: validate the URL -> read repository metadata and tree through the public GitHub API -> read up to 8 `SKILL.md` files over raw.githubusercontent.com (64 KB each) -> explain each skill from its front matter, headings, list items, documented commands and referenced files. Return "what it does" and "how it was read" text plus per-skill details. Do not clone, install, evaluate or execute repository content. Hosts are fixed, path segments are encoded, redirects are refused, and private repositories are unsupported. All repository text is untrusted and rendered as plain text only.
 
 ## Analysis (all modes)

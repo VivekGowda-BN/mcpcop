@@ -2,7 +2,7 @@
 
 # MCPcop
 
-Review what an MCP server or an agent-skill repository can do before you give an AI coding agent access to it. MCPcop includes **three local agent skills** and a **web tester** that explains a tool list, a server config, a public MCP endpoint or a public GitHub repository in plain language. It never calls server tools and never runs repository code.
+Review a public GitHub repository, public MCP endpoint or Markdown skill file before enabling it. MCPcop includes three local agent skills and a web tester. Its static checks never call server tools or execute repository code.
 
 [**Open the live tester ↗**](https://mcpcop.vercel.app/tester) · [Homepage](https://mcpcop.vercel.app/) · [Copy the install command](https://mcpcop.vercel.app/#install)
 
@@ -14,24 +14,26 @@ Review what an MCP server or an agent-skill repository can do before you give an
 
 ## 📸 Screenshots
 
-[![Homepage with the risky configuration example and its three matched rules](docs/images/home.webp)](https://mcpcop.vercel.app/)
+[![Homepage showing the UI UX Pro Max repository scan](docs/images/home.webp)](https://mcpcop.vercel.app/)
 
 <details>
-<summary>Audit result: tool capabilities, evidence and risk score</summary>
+<summary>Inspection desk</summary>
 
-[![Tester explaining the bundled poisoned tool list before showing its 100/100 score](docs/images/tester.webp)](https://mcpcop.vercel.app/tester?example=poisoned-tools)
+[![Inspection desk with repository, endpoint and Markdown file inputs](docs/images/tester.webp)](https://mcpcop.vercel.app/tester)
 
 </details>
 
 ## Install in one line
 
-Under [**Install → Copy install command**](https://mcpcop.vercel.app/#install), copy the Bash line into your AI agent or terminal (Git Bash on Windows) inside the project you want to review:
+From the project terminal (Node.js/npm required):
 
-- it fetches one archive and extracts the skills and slash commands into `.opencode/`;
-- it does not execute downloaded code; re-running it replaces MCPcop’s own files;
-- when it finishes, open OpenCode and type **`/bestskillmcp`** followed by a task;
+```sh
+npx skills add VivekGowda-BN/mcpcop --agent opencode cursor claude-code antigravity grok --copy -y
+```
 
-From a checkout, the same skills and commands install with:
+This installs `use-best`, `mcp-audit` and `context-budget` for all five agents in this project. For one client, keep only its name after `--agent`, or select it on the [install panel](https://mcpcop.vercel.app/#install). Ask your agent to use the skill by name. Scanning and budgeting require Python 3.
+
+For OpenCode's four slash aliases as well as the skills, use the dedicated checkout installer:
 
 ```sh
 git clone https://github.com/VivekGowda-BN/mcpcop.git
@@ -93,11 +95,11 @@ The tester is not only a score. Every result starts with **What it does**, then 
 - **What it can touch** gives the permission surface in plain words, with the matching tool names.
 - **Risk score** follows that explanation, with the exact evidence and a next action for each finding.
 
-Two input modes:
+Three input modes:
 
-- **Paste JSON / skill:** paste a tool list, MCP config, plugin/package manifest or a `SKILL.md` document, or select an example, then **Scan**. Analysis happens in the browser; the pasted input is not uploaded.
-- **Server URL:** enter a public HTTPS MCP endpoint. The server-side route initializes a session and lists tool definitions; it does not authenticate, follow redirects, launch stdio programs or call tools. For private or authenticated servers, paste the tool list instead.
-- **GitHub URLs use the same Public URL field**: paste a public repository, `/tree/<branch>/<path>` or `/blob/<branch>/<file>` link. MCPcop checks up to eight skill instructions, plugin/package manifests or README files, with evidence and severity for matched rules. Individual files over 64 KiB are skipped; private repositories and runtime code analysis are unsupported.
+- **GitHub repository:** enter a public repository, directory or supported file URL. The inspector reads up to eight skill instructions, manifests or README files; individual files over 64 KiB are skipped.
+- **MCP endpoint:** enter a public HTTPS endpoint. The inspector reads tool definitions without authentication, redirects, stdio or tool execution. For private servers, use the local skill on a saved tools list.
+- **Skill file:** choose a non-empty `.md` file up to 64 KiB. Its text is checked in your browser and is not uploaded.
 
 ## Verify without connecting to a server
 

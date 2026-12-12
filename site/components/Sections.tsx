@@ -8,7 +8,7 @@ import {
   project,
 } from "../lib/content";
 import Copy from "./Copy";
-import Terminal from "./Terminal";
+import Spotlight from "./Spotlight";
 import CaseFile from "./CaseFile";
 export { Recording } from "./Recording";
 export function Navbar() {
@@ -32,32 +32,19 @@ export function Hero() {
   return (
     <section id="top" className="hero">
       <div className="hero-copy">
-        <div className="hero-mark">
-          <img src="/mcpcop-logo.png" width="56" height="56" alt="" />
-          <span>
-            MCPcop<small>Field notes</small>
-          </span>
-        </div>
-        <h1>{project.title}</h1>
+        <small className="eyebrow">MCP INSPECTION LAB</small>
+        <h1>Inspect before<br/>you <em>connect.</em></h1>
         <p>{project.intro}</p>
-        <div className="hero-command">
-          <span>Start with</span>
-          <a href="#commands">
-             <code>/bestskillmcp</code>
-          </a>
-          <span>— choose the right skills for your task.</span>
-        </div>
         <div className="actions">
           <a className="button" href="/tester">
-            Try the tester ↗
+            Open inspection desk ↗
           </a>
           <a className="text-link" href="#install">Install in one line</a>
         </div>
       </div>
       <CaseFile />
       <div className="colophon">
-        <span>Independent, open-source software</span>
-        <span>Python 3 · MIT license</span>
+        <span>01 / Repository</span><span>02 / MCP endpoint</span><span>03 / Skill file</span>
       </div>
     </section>
   );
@@ -101,9 +88,8 @@ export function Commands() {
     <section id="commands">
       <small>02 / Command reference</small>
       <h2>{copy.commands[1]}</h2>
-      {commands.map(([name, desc, example], i) => (
-        <article id={`chapter-${i + 1}`} className="chapter" key={name}>
-          <div>
+      <div className="command-grid">{commands.map(([name, desc, example], i) => (
+        <Spotlight className="chapter" key={name}>
             <small>
               0{i + 1} / {["Select", "Inspect", "Budget"][i]}
             </small>
@@ -111,25 +97,22 @@ export function Commands() {
               <code>{name}</code>
             </h3>
             <p>{desc}</p>
-          </div>
-          <Terminal command={name} output={example} />
-        </article>
-      ))}
+          <pre>{example.replace("Try: ", "")}</pre>
+        </Spotlight>
+      ))}</div>
     </section>
   );
 }
 export function Install() {
-  const [label, title, intro, after] = copy.install;
   return (
     <section id="install">
-      <small>{label}</small>
-      <h2>{title}</h2>
-      <p>{intro}</p>
-      <Copy showCommand />
-      <p className="install-next">
-        Try in OpenCode: <code>/bestskillmcp review this project’s navigation</code>
-      </p>
-      <p>{after}</p>
+      <div><small>01 / INSTALLATION</small>
+        <h2>One command.<br/>Your agent.</h2>
+        <p>Run this in your project terminal with Node.js and npm. It installs three portable skills; the scan and budget helpers use Python 3.</p>
+      </div>
+      <div><Copy />
+        <p>Ask your agent to use <code>mcp-audit</code>, <code>use-best</code> or <code>context-budget</code>. For OpenCode’s named slash commands, use the <a href="/mcpcop-skills.tgz" download>OpenCode bundle</a>: extract it into your project’s <code>.opencode/</code> folder.</p>
+      </div>
     </section>
   );
 }
@@ -185,7 +168,7 @@ export function Footer() {
         <a href="/SECURITY.txt">Security policy</a>
       </nav>
       <p>{copy.privacy}</p>
-      <Copy />
+      <a href="/#install">Install skills ↑</a>
     </footer>
   );
 }
