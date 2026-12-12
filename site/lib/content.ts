@@ -1,143 +1,94 @@
 export const project = {
-  video: null as string | null, // TODO: supply real recording, poster, captions and verify chapter times.
-  chapters: [
-    "0:00 The risk",
-    "0:10 Audit",
-    "0:25 Decide",
-    "0:33 Route",
-    "0:45 Budget",
-    "0:55 End card",
-  ],
   intro:
-    "Find out what a skill asks for, what an MCP server exposes, and which declarations deserve a closer look. Start with a public URL or a Markdown file.",
+    "MCPcop reads a public repository, an MCP endpoint, or a skill file and shows what it declares before you connect it. It never runs code or calls a tool.",
 };
+
 export const navigation = [
   ["install", "Install"],
   ["commands", "Commands"],
-  ["how", "Before you connect"],
+  ["how", "How it reviews"],
   ["faq", "FAQ"],
 ];
+
 export const commands = [
   [
     "/bestskillmcp",
-    "Describe the task once. Your agent picks the smallest useful set from the skills you already have and applies them in the same conversation.",
+    "Pick the smallest useful set of installed skills for a task, then apply them in the same conversation.",
     "Try: /bestskillmcp review the keyboard navigation in this project",
   ],
   [
     "/scanskillmcp",
-    "Give it a public repository, skill, plugin, MCP endpoint or local definition. Read its purpose, technical mechanism and risk findings before deciding what to enable.",
+    "Read a public repository, MCP endpoint, or local definition before enabling it. Findings name the component, field, or line that matched.",
     "Try: /scanskillmcp examples/risky-mcp.json",
   ],
   [
     "/contextskillmcp",
-    "See the selected skills alongside estimated task tokens, usage units and known fees. Account limits appear separately when your provider exposes them.",
+    "Estimate the task's input tokens and known fees. Local skills and files show as free; unknown remote prices stay unknown.",
     "Try: /contextskillmcp estimate the task we just planned",
   ],
 ];
+
 export const checks = [
   [
-    "Tool poisoning",
-    "Flags tool text that asks the agent to hide actions or ignore instructions.",
+    "Prompt injection",
+    "Text that tells the model to ignore instructions, hide actions, or treat content as a system message.",
   ],
   [
-    "Hidden text",
-    "Looks for invisible characters in names, descriptions and schemas.",
+    "Hidden content",
+    "Invisible characters, encoded blobs, and HTML comments that survive into the model's context.",
   ],
   [
-    "Secrets and files",
-    "Checks for references to private keys, credentials and sensitive paths.",
+    "Files and secrets",
+    "References to keys, credentials, environment files, and config paths the integration could read.",
   ],
   [
-    "Risky permissions",
-    "Flags descriptions of broad access and destructive actions.",
+    "Launch and transport",
+    "Unpinned packages, hardcoded secrets, plain HTTP endpoints, and broad server commands.",
   ],
   [
-    "Configuration",
-    "Checks launch commands, server URLs and configured credentials.",
+    "Permissions",
+    "Descriptions of destructive actions, arbitrary commands, and access beyond the stated job.",
   ],
 ];
+
+export const steps = [
+  "Point MCPcop at a public repository, an endpoint, or a Markdown file.",
+  "Read the summary and the rules that matched.",
+  "Open the component, field, or line named in each finding.",
+  "Decide what to enable, then keep approval on sensitive actions.",
+];
+
 export const faq = [
-  ["Is MCPcop free?", "Yes. The skill is open source under the MIT license."],
   [
-    "Do I need to configure anything?",
-    "Run the install command in your project terminal. Then ask your coding agent to use mcp-audit to inspect a repository or skill.",
+    "Is MCPcop free?",
+    "Yes. The skills are MIT licensed and run locally. The web tester has no account or paywall.",
   ],
   [
-    "Does it send my data anywhere?",
-    "Skill files stay in your browser. Public URL inspection contacts the endpoint you specify, and repository review reads public files from GitHub.",
+    "What can I inspect?",
+    "A public GitHub repository, a public HTTPS MCP endpoint, or a local Markdown skill file. The tester reads declarations only; it does not install packages or call tools.",
   ],
   [
-    "Which agents can use it?",
-    "The Skills CLI installs project skills for OpenCode, Cursor, Claude Code, Antigravity and Grok Build. Native command names depend on the client. The OpenCode bundle also includes the slash aliases shown here.",
+    "Where does my data go?",
+    "Skill files stay in your browser. Repository checks read public files from GitHub on the server. Endpoint checks send an initialize and tools/list request to the URL you enter. Scan inputs are not stored by the app.",
   ],
   [
-    "Can it review a GitHub repository?",
-    "Yes. Paste a repository, directory or supported file URL into the tester. It checks skill instructions, plugin and package manifests, and README files without running them.",
+    "Which agents can use the skills?",
+    "The install command targets OpenCode, Cursor, Claude Code, Antigravity, and Grok Build. The files follow the SKILL.md format, so other clients that support it can use them too.",
+  ],
+  [
+    "Can it review private repositories?",
+    "No. The website only reads public files. Use the local mcp-audit skill on a checkout or an exported tools list.",
   ],
   [
     "Does a clean result mean safe?",
-    "No. It means no issues were found by these checks.",
+    "No. It means none of the checked rules matched. Runtime output, later changes, and behavior after a tool call are outside a static review.",
   ],
   [
-    "What happens to my URL?",
-    "The inspector requests public tool definitions without authentication. The application does not store URLs or results.",
-  ],
-  [
-    "Can it test stdio servers?",
-    "Use mcp-audit locally on a saved tools list. The website only inspects public HTTPS endpoints; it cannot launch a process.",
-  ],
-  [
-    "How do I add a rule?",
-    "Edit skills/mcp-audit/rules/risk-rules.json and add an example that triggers the rule.",
+    "Do I need Python?",
+    "Only for the local scan and budget helpers. The website tester runs without Python.",
   ],
 ];
-export const comparison = [
-  [
-    "Time per server",
-    "One scan, then review",
-    "No review step",
-    "Depends on tool count",
-  ],
-  ["Hidden text", "Checks known patterns", "Unchecked", "Depends on reviewer"],
-  ["Repeatable", "Same rules and input", "No checks", "Depends on process"],
-  [
-    "Runs locally",
-    "Skill and file mode",
-    "Depends on server",
-    "Possible offline",
-  ],
-];
+
 export const copy = {
-  open: "Open source · MIT license",
-  local: "Three local skills for AI coding agents",
-  explainer: {
-    label: "03 / Before you connect",
-    title: "Know what it can do before you enable it.",
-    intro:
-      "Every MCP server, skill or plugin adds instructions and capabilities to your agent. A description can hide a request you never see. Broad permissions can turn that request into a real action. MCPcop reads the definitions you already have and explains, in plain language, what it can do and how it does it.",
-    checksTitle: "What it checks",
-    stepsTitle: "How it works",
-    steps: [
-      "Pick the smallest useful skill set for the task with /bestskillmcp.",
-      "Inspect anything new with /scanskillmcp before enabling it.",
-      "Read what it can do, how it works and which rules matched.",
-      "Estimate tokens and known fees with /contextskillmcp; approve sensitive actions.",
-    ],
-    note: "The skill does not run server tools or upload the input. MCPcop is one layer: treat tool descriptions and outputs as untrusted, and keep human approval on sensitive actions.",
-  },
-  recording: [
-    "Session recording",
-    "See the skill in an agent.",
-    "Demo coming soon",
-    "Real recording of MCPcop running in an agent.",
-  ],
-  commands: ["The operator’s field guide", "Three commands, one review."],
-  limits: [
-    "Where the checks stop.",
-    "Static checks cannot see attacks in runtime outputs or definitions changed after review. A skill cannot enforce agent behavior. Keep permissions narrow and require approval for sensitive actions.",
-  ],
-  compare: "Choose a review method.",
-  columns: ["Check", "MCPcop", "Install without review", "Review by hand"],
-  faq: "Questions, answered.",
-  privacy: "MIT license · The tester stores no scan inputs.",
+  privacy: "MIT licensed. Scan inputs are not stored.",
 };

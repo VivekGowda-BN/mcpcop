@@ -1,6 +1,8 @@
 import type { scan } from "../lib/scan";
 import type { RepoReport, SkillReport } from "../lib/repo";
 
+type Severity = "critical" | "high" | "medium" | "low";
+
 function action(severity: string) {
   if (severity === "critical")
     return "Do not enable this server until this text is removed or explained.";
@@ -13,82 +15,169 @@ function title(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function Skill({ skill }: { skill: SkillReport }) {
+function state(findings: SkillReport["findings"]) {
+  if (!findings.length) return { label: "No matches", tone: "none" };
+  const severe = findings.some(
+    (finding) =>
+      finding.severity === "critical" || finding.severity === "high",
+  );
+  return {
+    label: `${findings.length} ${findings.length === 1 ? "match" : "matches"}`,
+    tone: severe ? "high" : "medium",
+  };
+}
+
+function Skill({
+  skill,
+  open = false,
+}: {
+  skill: SkillReport;
+  open?: boolean;
+}) {
+  const result = state(skill.findings);
   return (
-    <article className="skill">
-      <small>{skill.kind} · {skill.path}</small>
-      <h4>{skill.name}</h4>
-      <p>{skill.what}</p>
-      {!!skill.how.length && (
-        <>
-          <h5>How it works</h5>
-          <ol>
-            {skill.how.map((step) => (
-              <li key={step}>{step}</li>
+    <details className="skill" open={open}>
+      <summary>
+        <span className="skill-title">
+          <span className="skill-name">{skill.name}</span>
+          <small>
+            {skill.kind} · {skill.path}
+          </small>
+        </span>
+        <span className={`skill-state skill-state-${result.tone}`}>
+          {result.label}
+        </span>
+      </summary>
+      <div className="skill-body">
+        <p>{skill.what}</p>
+        {!!skill.how.length && (
+          <>
+            <h5>How it works</h5>
+            <ol>
+              {skill.how.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </>
+        )}
+        {!!skill.commands.length && (
+          <>
+            <h5>Commands it documents</h5>
+            <pre>
+              <code>{skill.commands.join("\n")}</code>
+            </pre>
+          </>
+        )}
+        {!!skill.files.length && (
+          <p className="skill-files">
+            Referenced files: <code>{skill.files.join(", ")}</code>
+          </p>
+        )}
+        {!!skill.findings.length && (
+          <>
+            <h5>Security and suggested use</h5>
+            {skill.findings.map((finding) => (
+              <div
+                key={finding.rule}
+                className="artifact-finding"
+                data-severity={finding.severity}
+              >
+                <strong>
+                  {finding.severity} · {finding.title}
+                </strong>
+                <p>
+                  <code>
+                    {finding.rule} · {finding.where}
+                  </code>
+                </p>
+                <pre>{finding.evidence}</pre>
+                <p>{finding.why}</p>
+              </div>
             ))}
-          </ol>
-        </>
-      )}
-      {!!skill.commands.length && (
-        <>
-          <h5>Commands it documents</h5>
-          <pre>
-            <code>{skill.commands.join("\n")}</code>
-          </pre>
-        </>
-      )}
-      {!!skill.files.length && (
-        <p className="skill-files">
-          Referenced files: <code>{skill.files.join(", ")}</code>
-        </p>
-      )}
-      {!!skill.notes.length && (
-        <>
-          <h5>Security &amp; suggested use</h5>
-          {skill.findings.map(f => <div key={f.rule} className="artifact-finding">
-            <strong>{f.severity.toUpperCase()} · {f.title}</strong>
-            <p><code>{f.rule} · {f.where}</code></p><pre>{f.evidence}</pre><p>{f.why}</p>
-          </div>)}
+          </>
+        )}
+        {!!skill.notes.length && (
           <ul>
             {skill.notes.map((note) => (
               <li key={note}>{note}</li>
             ))}
           </ul>
-        </>
-      )}
-    </article>
+        )}
+      </div>
+    </details>
   );
 }
 
 function RepoResult({ report }: { report: RepoReport }) {
+  const findings = report.skills.flatMap((skill) => skill.findings);
+  const levels = (["critical", "high", "medium", "low"] as Severity[])
+    .map((level) => [
+      level,
+      findings.filter((finding) => finding.severity === level).length,
+    ] as const)
+    .filter(([, count]) => count > 0);
+
+  const firstMatch = report.skills.findIndex(
+    (skill) => skill.findings.length > 0,
+  );
+
   return (
     <div className="results repo-results" aria-live="polite">
-      <small>Repository review</small>
-      <h3>{report.repo.label}</h3>
-      <p>{report.summary}</p>
-      <p className="repo-meta">
+      <p className="result-kicker">Repository review</p>
+      <div className="result-head">
+        <div>
+          <h3 className="result-title">{report.repo.label}</h3>
+          <p>{report.summary}</p>
+        </div>
+        <div className="result-stats">
+          <div>
+            <b>{report.counts.skills}</b>
+            <span>of {report.counts.total} candidate files</span>
+          </div>
+          <div>
+            <b>{findings.length}</b>
+            <span>{findings.length === 1 ? "rule match" : "rule matches"}</span>
+          </div>
+        </div>
+      </div>
+      <div className="result-meta">
         {!!report.repo.language && <span>{report.repo.language}</span>}
         {report.repo.stars > 0 && <span>{report.repo.stars} stars</span>}
-        <span>
-          {report.counts.skills} of {report.counts.total} candidate files
-        </span>
-      </p>
-      <h4>How this was read</h4>
-      <ul>
-        {report.how.map((step) => (
-          <li key={step}>{step}</li>
-        ))}
-      </ul>
+        <span>Pinned public tree</span>
+        {levels.length ? (
+          levels.map(([level, count]) => (
+            <span className={`level level-${level}`} key={level}>
+              {count} {level}
+            </span>
+          ))
+        ) : (
+          <span className="level level-none">No matches</span>
+        )}
+      </div>
+      <details className="read-method">
+        <summary>How this was read</summary>
+        <ul>
+          {report.how.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ul>
+      </details>
       {report.counts.skipped > 0 && (
-        <p>
+        <p className="result-note">
           {report.counts.skipped} more file
           {report.counts.skipped === 1 ? " was" : "s were"} not read: the list is
           capped at 8 and individual files over 64 KB are skipped.
         </p>
       )}
-      {report.skills.map((skill) => (
-        <Skill key={skill.path} skill={skill} />
-      ))}
+      <div className="skill-list">
+        {report.skills.map((skill, index) => (
+          <Skill
+            key={skill.path}
+            skill={skill}
+            open={index === (firstMatch === -1 ? 0 : firstMatch)}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -96,18 +185,34 @@ function RepoResult({ report }: { report: RepoReport }) {
 export default function Results({
   result,
 }: {
-  result: ReturnType<typeof scan> | RepoReport | {kind:"document"; document:SkillReport};
+  result:
+    | ReturnType<typeof scan>
+    | RepoReport
+    | { kind: "document"; document: SkillReport };
 }) {
-  if (result.kind === "document") return <div className="results repo-results" aria-live="polite"><Skill skill={result.document}/></div>;
+  if (result.kind === "document")
+    return (
+      <div className="results repo-results" aria-live="polite">
+        <p className="result-kicker">Skill review</p>
+        <Skill skill={result.document} open />
+      </div>
+    );
   if (result.kind === "repo") return <RepoResult report={result} />;
   return (
     <div className="results" aria-live="polite">
-      <small>Detailed scan report</small>
+      <p className="result-kicker">Detailed scan report</p>
       <h3>What it does</h3>
       <p>{result.analysis.what}</p>
-      {!!result.analysis.declarations?.length && <details><summary>Declared tools and inputs</summary>
-        <ul>{result.analysis.declarations.map((text,i) => <li key={i}>{text}</li>)}</ul>
-      </details>}
+      {!!result.analysis.declarations?.length && (
+        <details>
+          <summary>Declared tools and inputs</summary>
+          <ul>
+            {result.analysis.declarations.map((text, index) => (
+              <li key={index}>{text}</li>
+            ))}
+          </ul>
+        </details>
+      )}
       <h4>How it was checked</h4>
       <ul>
         {result.analysis.how.map((step) => (
@@ -139,20 +244,22 @@ export default function Results({
           </p>
         )}
       </div>
-      {result.findings.map((f, i) => (
-        <article key={i}>
-          <small
-            style={{ color: f.severity === "critical" ? "#f87171" : "#fbbf24" }}
-          >
-            {f.severity} · {f.rule}
+      {result.findings.map((finding, index) => (
+        <article
+          className="finding"
+          key={`${finding.rule}-${index}`}
+          data-severity={finding.severity}
+        >
+          <small className="finding-label">
+            {finding.severity} · {finding.rule}
           </small>
-          <h3>{f.title}</h3>
-          <code>{f.where}</code>
+          <h3>{finding.title}</h3>
+          <code>{finding.where}</code>
           <pre>
-            <code>{f.evidence}</code>
+            <code>{finding.evidence}</code>
           </pre>
-          <p>{f.why}</p>
-          <p>{action(f.severity)}</p>
+          <p>{finding.why}</p>
+          <p>{action(finding.severity)}</p>
         </article>
       ))}
     </div>

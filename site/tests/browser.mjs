@@ -17,6 +17,10 @@ try {
     });
     page.on("pageerror", (err) => errors.push(err.message));
     await page.goto(process.env.TEST_URL || "http://127.0.0.1:3197");
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(245, 244, 238)");
+    assert.ok(await page.evaluate(() => document.fonts.check('600 1rem "Bricolage Grotesque"')));
+    assert.ok(await page.evaluate(() => document.fonts.check('400 1rem "Instrument Sans"')));
     assert.deepEqual(await page.locator("main > section").evaluateAll(els => els.map(el => el.id)), ["top","install","commands","how","faq"]);
     assert.equal(await page.locator('a[href*="github.com"]').count(), 0);
     const report = page.getByRole("complementary", {name:"Repository scan snapshots"});
@@ -25,8 +29,15 @@ try {
     assert.match(await page.locator(".installer code").innerText(), /--agent cursor --copy -y$/);
     const testerLink = page.locator("header").getByRole("link", {name:"Open tester"});
     await testerLink.click();
-    await page.getByRole("heading",{level:1,name:"Inspection desk."}).waitFor();
+    await page.getByRole("heading",{level:1,name:/Inspect what you/}).waitFor();
     assert.equal(new URL(page.url()).pathname, "/tester");
+    await page.getByRole("link",{name:"Start an inspection"}).click();
+    assert.equal(new URL(page.url()).hash, "#scan-input");
+    assert.equal(await page.locator(".source-tabs button").count(), 3);
+    assert.ok(await page.locator(".source-tabs button").evaluateAll(els => els.every(el => {
+      const box = el.getBoundingClientRect();
+      return box.left >= 0 && box.right <= innerWidth;
+    })));
     await page.getByRole("heading",{name:"What are you inspecting?"}).waitFor();
     assert.ok(await page.locator("footer").isVisible());
     await page.locator("header .brand").click();

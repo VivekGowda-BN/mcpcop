@@ -17,9 +17,9 @@ Review a public GitHub repository, public MCP endpoint or Markdown skill file be
 [![Homepage showing the UI UX Pro Max repository scan](docs/images/home.webp)](https://mcpcop.vercel.app/)
 
 <details>
-<summary>Inspection desk</summary>
+<summary>Tester</summary>
 
-[![Inspection desk with repository, endpoint and Markdown file inputs](docs/images/tester.webp)](https://mcpcop.vercel.app/tester)
+[![Tester with repository, endpoint and Markdown file inputs](docs/images/tester.webp)](https://mcpcop.vercel.app/tester)
 
 </details>
 
@@ -125,7 +125,7 @@ npm ci
 npm run dev
 ```
 
-Open [the homepage](http://localhost:3000) or [the tester](http://localhost:3000/tester). The case files on the homepage open their corresponding examples directly in the tester. The GitHub repo mode calls the public GitHub API from the local server; no token is required or read.
+Open [the homepage](http://localhost:3000) or [the tester](http://localhost:3000/tester). The sample report on the homepage opens its pinned revision directly in the tester. The GitHub repo mode calls the public GitHub API from the local server; no token is required or read.
 
 Interpret the result before enabling a server. “No issues found by these checks” is not a security guarantee. Static checks cannot see future changes or attacks in runtime tool output. Use narrow agent permissions and human approval for sensitive actions.
 

@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797061196.2278326,
-    "seen": 1797061210.8037553,
-    "ast_hash": "2e617b137905a2c4c41ecc97e6857858",
+    "mtime": 1797063869.2414477,
+    "seen": 1797063888.9552524,
+    "ast_hash": "c47cbad2334237e90bd8f3fabea5e1c4",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797061080.0452425,
-    "seen": 1797061210.803761,
-    "ast_hash": "877b79671f7ddf308119a59b8c05e744",
+    "mtime": 1797063856.9889822,
+    "seen": 1797063888.9552565,
+    "ast_hash": "12fc9f7ec3d9d602b6143918528bb7c6",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "site/DESIGN.md": {
-    "mtime": 1797061196.2255642,
-    "seen": 1797061210.803776,
-    "ast_hash": "ac664124c2c281da2685ad27f0959c30",
+    "mtime": 1797063804.9739108,
+    "seen": 1797063888.9552667,
+    "ast_hash": "de901b1d61ef6eaee78fe2c91c2a9a68",
     "semantic_hash": ""
   },
   "site/PRD.md": {
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "site/app/layout.tsx": {
-    "mtime": 1796148092.345078,
-    "seen": 1796148348.22232,
-    "ast_hash": "546c006d2abbba0914ddaedd866a6810",
+    "mtime": 1797063172.6829123,
+    "seen": 1797063888.9551852,
+    "ast_hash": "37d0c51bb12409c7b19a702eb3e88eda",
     "semantic_hash": ""
   },
   "site/app/page.tsx": {
@@ -162,27 +162,27 @@
     "semantic_hash": ""
   },
   "site/components/Copy.tsx": {
-    "mtime": 1797060847.325336,
-    "seen": 1797061210.8036706,
-    "ast_hash": "c8eb461bf25e92aaf962388695ccfe1d",
+    "mtime": 1797063023.3996148,
+    "seen": 1797063888.9551933,
+    "ast_hash": "21aef70413063ab5c489c43ad52dde5a",
     "semantic_hash": ""
   },
   "site/components/Sections.tsx": {
-    "mtime": 1797060883.3261735,
-    "seen": 1797061210.8036785,
-    "ast_hash": "5cfb33a4c62b5868868bfd5c9e78bd15",
+    "mtime": 1797063002.3130991,
+    "seen": 1797063888.9551966,
+    "ast_hash": "2229df2cfd275c5b9993472289d18aa6",
     "semantic_hash": ""
   },
   "site/components/Tester.tsx": {
-    "mtime": 1797060987.7268574,
-    "seen": 1797061210.8036866,
-    "ast_hash": "9f541a273ab5c2d05dd001be2d3f2409",
+    "mtime": 1797063041.2828424,
+    "seen": 1797063888.9552004,
+    "ast_hash": "038c6eae1fb86b2b3f6f51eec2ca51c1",
     "semantic_hash": ""
   },
   "site/lib/content.ts": {
-    "mtime": 1797061196.2240524,
-    "seen": 1797061210.803691,
-    "ast_hash": "2c7fdabd061e32489c1b1ffe5ec32850",
+    "mtime": 1797062981.282966,
+    "seen": 1797063888.9552038,
+    "ast_hash": "3dd37b5e82804cb2954e34c38745d79e",
     "semantic_hash": ""
   },
   "site/lib/risk-rules.json": {
@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "site/components/Results.tsx": {
-    "mtime": 1797013532.2915156,
-    "seen": 1797015122.451394,
-    "ast_hash": "c3e47e9e67c39f0a87dd20d813050b12",
+    "mtime": 1797063654.382857,
+    "seen": 1797063888.9551952,
+    "ast_hash": "97e58b6fbf4739c8557f7f9974a0209b",
     "semantic_hash": ""
   },
   "site/lib/inspect.ts": {
@@ -299,12 +299,6 @@
     "ast_hash": "b89f2fb800dceeddf6c5caeb4eda2069",
     "semantic_hash": ""
   },
-  "site/components/Recording.tsx": {
-    "mtime": 1796144800.9313893,
-    "seen": 1796144954.8401856,
-    "ast_hash": "edc1a5c0f0b4945343837b48a9878a97",
-    "semantic_hash": ""
-  },
   "site/components/Terminal.tsx": {
     "mtime": 1796144800.930101,
     "seen": 1796144954.8401906,
@@ -312,9 +306,9 @@
     "semantic_hash": ""
   },
   "site/tests/browser.mjs": {
-    "mtime": 1797060987.7274642,
-    "seen": 1797061210.8037305,
-    "ast_hash": "592bb10767b120485efd728ec99e99d2",
+    "mtime": 1797063678.973795,
+    "seen": 1797063888.9552338,
+    "ast_hash": "7615318c35a37c609651370fe4dade03",
     "semantic_hash": ""
   },
   "site/public/LICENSE.txt": {
@@ -330,27 +324,27 @@
     "semantic_hash": ""
   },
   "site/components/CaseFile.tsx": {
-    "mtime": 1797060812.2115295,
-    "seen": 1797061210.803668,
-    "ast_hash": "04fca85ffb1581aeea80ecdd059e677f",
+    "mtime": 1797063016.1306067,
+    "seen": 1797063888.9551919,
+    "ast_hash": "a6497ae61975c03da27dec10011617ce",
     "semantic_hash": ""
   },
   "site/app/tester/page.tsx": {
-    "mtime": 1797060883.3317616,
-    "seen": 1797061210.8036647,
-    "ast_hash": "dd5629ef88eae76a2dbfbd40746516d9",
+    "mtime": 1797063177.2827468,
+    "seen": 1797063888.95519,
+    "ast_hash": "949bf3fece0e14b3c10e34da5d72fcd2",
     "semantic_hash": ""
   },
   "docs/images/home.webp": {
-    "mtime": 1797061099.061,
-    "seen": 1797061210.8038003,
-    "ast_hash": "de9066def2e8ea43f6e227f11f5e036d",
+    "mtime": 1797063844.652,
+    "seen": 1797063888.955286,
+    "ast_hash": "2b8a60ea2a1ae96e7e86f69597406290",
     "semantic_hash": ""
   },
   "docs/images/tester.webp": {
-    "mtime": 1797061099.404,
-    "seen": 1797061210.803802,
-    "ast_hash": "ddeeea63d0b6c6aeeaf6d909dc4d25ed",
+    "mtime": 1797063844.726,
+    "seen": 1797063888.9552872,
+    "ast_hash": "6da10df8d3426318a863ac24d77f9a5b",
     "semantic_hash": ""
   },
   "site/public/mcpcop-logo.png": {
@@ -431,22 +425,16 @@
     "ast_hash": "2f468814c0df8e1753556683b1eaa7fd",
     "semantic_hash": ""
   },
-  "site/components/Spotlight.tsx": {
-    "mtime": 1797060793.667696,
-    "seen": 1797061210.8036811,
-    "ast_hash": "cf20030747d607cbb7aca5639abfb4a0",
-    "semantic_hash": ""
-  },
   "site/lib/snapshots.ts": {
-    "mtime": 1797060793.666691,
-    "seen": 1797061210.8037043,
-    "ast_hash": "3779ca854a1961f93f1c082991b84429",
+    "mtime": 1797062987.3191464,
+    "seen": 1797063888.9552145,
+    "ast_hash": "18e94fd22aa3bf9aa7b92f9cf2199d04",
     "semantic_hash": ""
   },
-  "site/public/react-bits-license.txt": {
-    "mtime": 1797060793.6699257,
-    "seen": 1797061210.8037918,
-    "ast_hash": "5882415fec9a9233650cc7677ea7f4b7",
+  "site/public/fonts/OFL.txt": {
+    "mtime": 1797063209.93218,
+    "seen": 1797063888.955279,
+    "ast_hash": "0d853b364305a86e06c79259ec7c5c6b",
     "semantic_hash": ""
   },
   "site/package-lock.json": {
