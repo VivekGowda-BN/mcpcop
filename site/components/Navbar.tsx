@@ -30,7 +30,7 @@ export default function Navbar() {
           <a className="brand" href="/" aria-label="MCPcop home">
             <img
               className="brand-mark"
-              src="/mcpcop-logo.png"
+              src="/mcpcop-navbar-logo.png"
               alt=""
               width={28}
               height={28}

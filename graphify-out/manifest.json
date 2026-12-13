@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797146453.7798326,
-    "seen": 1797146474.892712,
-    "ast_hash": "2179cae5cd6464355735e5afe40812a2",
+    "mtime": 1797158036.1830544,
+    "seen": 1797158043.895469,
+    "ast_hash": "1e00d686b99686281a1691e43f77fc8c",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "site/tests/browser.mjs": {
-    "mtime": 1797101977.3910336,
-    "seen": 1797146474.8926935,
-    "ast_hash": "24932008b14f49396640475b8eb9d882",
+    "mtime": 1797158036.1830544,
+    "seen": 1797158043.8954413,
+    "ast_hash": "4d732892535054b0c134282001785d21",
     "semantic_hash": ""
   },
   "site/public/LICENSE.txt": {
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "site/components/Navbar.tsx": {
-    "mtime": 1797101816.3961525,
-    "seen": 1797146474.892653,
-    "ast_hash": "279b566f8be8131b76f431ff5b8d0d39",
+    "mtime": 1797158036.1807883,
+    "seen": 1797158043.8953793,
+    "ast_hash": "c076942e139df94ceff2f5dfd2ea5b1b",
     "semantic_hash": ""
   },
   "site/components/ReviewMap.tsx": {
@@ -489,6 +489,12 @@
     "mtime": 1797103185.8222363,
     "seen": 1797146474.8927524,
     "ast_hash": "6031550983527f11e689ae7af9c04674",
+    "semantic_hash": ""
+  },
+  "site/public/mcpcop-navbar-logo.png": {
+    "mtime": 1797158025.8710012,
+    "seen": 1797158043.895543,
+    "ast_hash": "b9a82317bf7385a3a374419938b3b997",
     "semantic_hash": ""
   },
   "site/package-lock.json": {

@@ -33,6 +33,7 @@ try {
     const brandMark = page.locator("header .brand img");
     assert.equal(await brandMark.count(), 1);
     assert.ok(await brandMark.evaluate(el => el.naturalWidth > 0));
+    assert.equal(await brandMark.evaluate(el => getComputedStyle(el).filter), "none");
     await page.getByLabel("Install for").selectOption("Cursor");
     assert.match(await page.locator(".installer code").innerText(), /--agent cursor --copy -y$/);
     await page.locator("#install").scrollIntoViewIfNeeded();
