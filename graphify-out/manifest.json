@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797071466.787006,
-    "seen": 1797071476.8635235,
-    "ast_hash": "25deac835402f0ca9a0224e90b451de7",
+    "mtime": 1797146453.7798326,
+    "seen": 1797146474.892712,
+    "ast_hash": "2179cae5cd6464355735e5afe40812a2",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "site/DESIGN.md": {
-    "mtime": 1797071329.7324395,
-    "seen": 1797071476.8635418,
-    "ast_hash": "e593034ac39ec968628943076439e75a",
+    "mtime": 1797146373.748897,
+    "seen": 1797146474.89273,
+    "ast_hash": "15a9a364d87dcee4130a745a127cd64e",
     "semantic_hash": ""
   },
   "site/PRD.md": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "site/TECH_SPEC.md": {
-    "mtime": 1797071329.7222605,
-    "seen": 1797071476.863545,
-    "ast_hash": "963e5c1d3a423f48676c93bd80a56c4e",
+    "mtime": 1797146417.308181,
+    "seen": 1797146474.8927329,
+    "ast_hash": "95a28e5455ee263dbafa486c8b3d024b",
     "semantic_hash": ""
   },
   "site/TESTER_SPEC.md": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "site/tests/browser.mjs": {
-    "mtime": 1797069998.3866186,
-    "seen": 1797071476.8635015,
-    "ast_hash": "80ef330c03dfd616177a18067662141a",
+    "mtime": 1797101977.3910336,
+    "seen": 1797146474.8926935,
+    "ast_hash": "24932008b14f49396640475b8eb9d882",
     "semantic_hash": ""
   },
   "site/public/LICENSE.txt": {
@@ -324,9 +324,9 @@
     "semantic_hash": ""
   },
   "site/components/CaseFile.tsx": {
-    "mtime": 1797070919.793103,
-    "seen": 1797071476.8634415,
-    "ast_hash": "d9d8f9ec8778def44ee74b518f3ef1af",
+    "mtime": 1797102170.7629104,
+    "seen": 1797146474.8926492,
+    "ast_hash": "46aa24810cd9095daa5766eaf5cd8602",
     "semantic_hash": ""
   },
   "site/app/tester/page.tsx": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "site/lib/snapshots.ts": {
-    "mtime": 1797069431.3595412,
-    "seen": 1797071476.8634791,
-    "ast_hash": "636b147c7dc9de6132e9a915a937bc63",
+    "mtime": 1797102166.4318318,
+    "seen": 1797146474.892675,
+    "ast_hash": "3689c354ac24ccc465e289f1b81535b9",
     "semantic_hash": ""
   },
   "site/public/fonts/OFL.txt": {
@@ -438,15 +438,57 @@
     "semantic_hash": ""
   },
   "site/components/Navbar.tsx": {
-    "mtime": 1797069405.443745,
-    "seen": 1797071476.86345,
-    "ast_hash": "0827c5721f0053262af7c092e0613809",
+    "mtime": 1797101816.3961525,
+    "seen": 1797146474.892653,
+    "ast_hash": "279b566f8be8131b76f431ff5b8d0d39",
     "semantic_hash": ""
   },
   "site/components/ReviewMap.tsx": {
     "mtime": 1797069488.5489483,
     "seen": 1797071476.8634562,
     "ast_hash": "88a1c26a5b3a5bdf5db5418bc67f67b8",
+    "semantic_hash": ""
+  },
+  "docs/deck/build_deck.py": {
+    "mtime": 1797146049.1993406,
+    "seen": 1797146474.8926144,
+    "ast_hash": "72bb25bb0b877d1b549489f88e39b7fc",
+    "semantic_hash": ""
+  },
+  "docs/deck/README.md": {
+    "mtime": 1797146435.9833841,
+    "seen": 1797146474.892728,
+    "ast_hash": "0c0200af3a75ba3765146b496d7da4aa",
+    "semantic_hash": ""
+  },
+  "docs/MCPcop-how-results-are-produced.pdf": {
+    "mtime": 1797146071.0127783,
+    "seen": 1797146474.8927479,
+    "ast_hash": "a67dacd5b3866471ef2ab3b1f48aa88e",
+    "semantic_hash": ""
+  },
+  "docs/deck/assets/card-3.png": {
+    "mtime": 1797102286.0705051,
+    "seen": 1797146474.892749,
+    "ast_hash": "80bf3372196dfff4d69dae18ab1a3774",
+    "semantic_hash": ""
+  },
+  "docs/deck/assets/mobile-top.png": {
+    "mtime": 1797102287.6339974,
+    "seen": 1797146474.89275,
+    "ast_hash": "e2086f414278c53dfbba69a12f14a679",
+    "semantic_hash": ""
+  },
+  "docs/deck/assets/result-skill.png": {
+    "mtime": 1797102287.1699412,
+    "seen": 1797146474.8927512,
+    "ast_hash": "06f24878bbc2072f873901d4028c7ba1",
+    "semantic_hash": ""
+  },
+  "docs/deck/assets/tester-form.png": {
+    "mtime": 1797103185.8222363,
+    "seen": 1797146474.8927524,
+    "ast_hash": "6031550983527f11e689ae7af9c04674",
     "semantic_hash": ""
   },
   "site/package-lock.json": {

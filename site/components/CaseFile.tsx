@@ -21,13 +21,17 @@ export default function CaseFile() {
   return (
     <aside className="report" aria-label="Repository scan snapshots">
       <div className="report-head">
-        <span>Repository scan</span>
+        <span>Pinned snapshot</span>
         <span>rev {sample.ref.slice(0, 8)}</span>
       </div>
 
       <div className="report-main" aria-live="polite">
         <p className="report-repo">{sample.repo}</p>
         <h2>{sample.name}</h2>
+        <p className="report-context">
+          Static check of one pinned revision. Matches are text patterns, not
+          exploits.
+        </p>
 
         <div className="report-metrics">
           <div className="report-count">
@@ -52,31 +56,36 @@ export default function CaseFile() {
             <span style={{ width: `${reviewed}%` }} />
           </div>
           <p className="coverage-label">
-            {sample.files} of {sample.candidates} candidate files reviewed
+            {sample.files} of {sample.candidates} candidate files read
+            {sample.files >= sample.cap ? ` · ${sample.cap}-file cap` : ""}
           </p>
         </div>
 
         {sample.rules.length ? (
-          <ul className="report-findings">
-            {sample.rules.map((id) => {
-              const rule = rules.rules.find((item) => item.id === id);
-              return (
-                <li key={id} data-severity={rule?.severity ?? "low"}>
-                  <span className="finding-name">
-                    {rule?.title ?? "Matched rule"}
-                  </span>
-                  <span className="finding-meta">
-                    <code>{id}</code>
-                    <em>{rule?.severity ?? "low"}</em>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <p className="report-list-label">
+              Matched rule types · {sample.rules.length}
+            </p>
+            <ul className="report-findings">
+              {sample.rules.map((id) => {
+                const rule = rules.rules.find((item) => item.id === id);
+                return (
+                  <li key={id} data-severity={rule?.severity ?? "low"}>
+                    <span className="finding-name">
+                      {rule?.title ?? "Matched rule"}
+                    </span>
+                    <span className="finding-meta">
+                      <code>{id}</code>
+                      <em>{rule?.severity ?? "low"}</em>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         ) : (
           <p className="report-clean">
-            None of the checked rules matched. That is not a guarantee of
-            safety.
+            No checked rule matched. This is not a safety rating.
           </p>
         )}
 
@@ -108,7 +117,7 @@ export default function CaseFile() {
             type="button"
             onClick={() => setIndex((index + 1) % snapshots.length)}
           >
-            Next scan
+            Next snapshot
           </button>
         </div>
       </div>

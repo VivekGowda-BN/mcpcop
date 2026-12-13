@@ -40,6 +40,8 @@
   --surface-alt: #edeee7;
   --ink: #151916;
   --muted: #5b635c;
+  --nav: #102a21;
+  --nav-ink: #f7f6f0;
   --line: #d8d9d0;
   --line-strong: #b8bcb2;
   --brand: #0b6b4b;
@@ -215,9 +217,12 @@ code {
 }
 
 .header-bar {
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-  transition: background-color 180ms ease, border-color 180ms ease, padding 220ms ease;
+  background: var(--nav);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.34);
+  transition:
+    background-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 620ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .header-inner {
@@ -228,18 +233,18 @@ code {
   border: 1px solid transparent;
   border-radius: 0;
   transition:
-    width 220ms ease,
-    min-height 220ms ease,
-    padding 220ms ease,
-    background-color 180ms ease,
-    border-color 180ms ease,
-    border-radius 220ms ease,
-    box-shadow 220ms ease;
+    width 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    min-height 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 620ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-header[data-scrolled="true"] .header-bar {
-  padding-top: 10px;
-  background: linear-gradient(var(--paper) 0 10px, transparent 10px);
+  padding-top: 12px;
+  background-color: var(--paper);
   border-bottom-color: transparent;
 }
 
@@ -247,21 +252,21 @@ code {
   width: min(1180px, calc(100% - 48px));
   min-height: 56px;
   padding-inline: 18px;
-  background: rgba(255, 254, 250, 0.9);
-  border-color: rgba(184, 188, 178, 0.8);
-  border-radius: 16px;
+  background: rgba(16, 42, 33, 0.84);
+  border-color: rgba(255, 255, 255, 0.15);
+  border-radius: 18px;
   box-shadow:
-    0 1px 2px rgba(21, 25, 22, 0.05),
-    0 18px 40px -30px rgba(21, 25, 22, 0.55);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  backdrop-filter: blur(22px) saturate(140%);
+    0 1px 2px rgba(6, 21, 15, 0.24),
+    0 20px 44px -28px rgba(6, 21, 15, 0.7);
+  -webkit-backdrop-filter: blur(24px) saturate(130%);
+  backdrop-filter: blur(24px) saturate(130%);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: var(--ink);
+  color: var(--nav-ink);
   font-family: var(--font-display);
   font-size: 1.45rem;
   font-weight: 750;
@@ -274,7 +279,10 @@ code {
   width: 28px;
   height: 28px;
   flex: 0 0 auto;
-  transition: width 220ms ease, height 220ms ease;
+  filter: brightness(0) invert(1);
+  transition:
+    width 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 620ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .brand-word {
@@ -288,7 +296,7 @@ code {
 }
 
 .brand-cop {
-  color: var(--muted);
+  color: rgba(247, 246, 240, 0.58);
   font-weight: 350;
 }
 
@@ -300,14 +308,15 @@ code {
 }
 
 .section-nav a {
-  color: var(--muted);
+  color: rgba(247, 246, 240, 0.72);
   font-size: 0.9rem;
   font-weight: 550;
   text-decoration: none;
+  transition: color 260ms ease;
 }
 
 .section-nav a:hover {
-  color: var(--ink);
+  color: var(--nav-ink);
 }
 
 .header-action {
@@ -315,10 +324,28 @@ code {
   padding-inline: 15px;
   font-size: 0.85rem;
   transition:
-    min-height 220ms ease,
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+    min-height 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.site-header .header-action {
+  background: var(--brand-bright);
+  color: #06251b;
+}
+
+.site-header .header-action:hover {
+  background: #34d399;
+  color: #06251b;
+}
+
+.site-header :focus-visible {
+  outline-color: #a7f3d0;
+}
+
+.site-header .header-action:focus-visible {
+  outline-color: #ffffff;
 }
 
 .site-header[data-scrolled="true"] .header-action {
@@ -514,6 +541,14 @@ main > section + section {
   letter-spacing: -0.045em;
 }
 
+.report-context {
+  max-width: 42ch;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
 .report-metrics {
   display: flex;
   align-items: end;
@@ -605,8 +640,17 @@ main > section + section {
   color: var(--muted);
 }
 
+.report-list-label {
+  margin-top: 16px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .report-findings {
-  margin: 16px 0 0;
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }

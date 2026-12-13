@@ -9,6 +9,7 @@ export type Snapshot = {
   scanned: string;
   files: number;
   candidates: number;
+  cap: number;
   matches: number;
   levels: Partial<Record<Severity, number>>;
   rules: string[];
@@ -23,6 +24,7 @@ export const snapshots: Snapshot[] = [
     scanned: "12 Dec 2026",
     files: 8,
     candidates: 25,
+    cap: 8,
     matches: 0,
     levels: {},
     rules: [],
@@ -35,6 +37,7 @@ export const snapshots: Snapshot[] = [
     scanned: "12 Dec 2026",
     files: 8,
     candidates: 21,
+    cap: 8,
     matches: 2,
     levels: { medium: 2 },
     rules: ["CFG-001", "PRM-001"],
@@ -47,6 +50,7 @@ export const snapshots: Snapshot[] = [
     scanned: "12 Dec 2026",
     files: 8,
     candidates: 25,
+    cap: 8,
     matches: 12,
     levels: { high: 4, medium: 8 },
     rules: ["CFG-001", "EX-001", "PRM-001", "SHD-001"],

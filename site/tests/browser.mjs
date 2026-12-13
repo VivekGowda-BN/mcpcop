@@ -26,6 +26,10 @@ try {
     const report = page.getByRole("complementary", {name:"Repository scan snapshots"});
     await report.getByRole("heading",{name:"GitHub MCP Server"}).waitFor();
     assert.equal(await page.locator("header").getAttribute("data-scrolled"), "false");
+    assert.equal(
+      await page.locator(".header-bar").evaluate((el) => getComputedStyle(el).backgroundColor),
+      "rgb(16, 42, 33)",
+    );
     const brandMark = page.locator("header .brand img");
     assert.equal(await brandMark.count(), 1);
     assert.ok(await brandMark.evaluate(el => el.naturalWidth > 0));
@@ -37,10 +41,13 @@ try {
     const headerStyle = await page.locator("header .header-inner").evaluate((el) => ({
       radius: getComputedStyle(el).borderRadius,
       blur: getComputedStyle(el).backdropFilter,
+      duration: Math.max(...getComputedStyle(el).transitionDuration.split(",").map((value) => parseFloat(value) * 1000)),
     }));
     assert.notEqual(headerStyle.radius, "0px");
     assert.match(headerStyle.blur, /blur/);
+    assert.ok(headerStyle.duration >= 600);
     assert.ok(await page.locator(".review-map").isVisible());
+    assert.match(await report.locator(".report-context").innerText(), /text patterns, not exploits/i);
     const testerLink = page.locator("header").getByRole("link", {name:"Open tester"});
     await testerLink.click();
     await page.getByRole("heading",{level:1,name:/Inspect what you/}).waitFor();
@@ -74,9 +81,10 @@ try {
       });
     }
     assert.equal(await report.evaluate(el=>getComputedStyle(el).animationName),"none");
-    await report.getByRole("button",{name:"Next scan"}).click();
+    await report.getByRole("button",{name:"Next snapshot"}).click();
     await report.getByRole("heading",{name:"UI UX Pro Max"}).waitFor();
-    await report.getByRole("button",{name:"Next scan"}).click();
+    await report.locator(".report-list-label").waitFor();
+    await report.getByRole("button",{name:"Next snapshot"}).click();
     await report.getByRole("heading",{name:"MCP reference servers"}).waitFor();
     await report.getByRole("link",{name:"Inspect this revision"}).click();
     await page.waitForFunction(() => document.querySelector("input")?.value.includes("modelcontextprotocol/servers/tree/"));

@@ -7,3 +7,4 @@ graphify-out/.graphify*
 __pycache__/
 site/test-results/
 site/tsconfig.tsbuildinfo
+docs/deck/preview/

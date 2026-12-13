@@ -48,7 +48,7 @@ export default function Navbar() {
               </a>
             ))}
           </nav>
-          <a className="button button-ink header-action" href="/tester">
+          <a className="button header-action" href="/tester">
             Open tester
           </a>
         </div>
