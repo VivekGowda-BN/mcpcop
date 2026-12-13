@@ -14,7 +14,7 @@ const agents = {
 export default function Copy() {
   const [agent, setAgent] = useState<keyof typeof agents>("All five agents");
   const [status, setStatus] = useState("");
-  const command = `npx skills add VivekGowda-BN/mcpcop --agent ${agents[agent]} --copy -y`;
+  const command = `npx skills add https://mcpcop.vercel.app/mcpcop.git --agent ${agents[agent]} --copy -y`;
 
   return (
     <div className="installer">

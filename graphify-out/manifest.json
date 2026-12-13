@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797158036.1830544,
-    "seen": 1797158043.895469,
-    "ast_hash": "1e00d686b99686281a1691e43f77fc8c",
+    "mtime": 1797158379.8182538,
+    "seen": 1797158398.110874,
+    "ast_hash": "4c51d6a47b38c32fd5778eef777e9ac0",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797071329.7246258,
-    "seen": 1797071476.8635287,
-    "ast_hash": "cb369ab3f824a9e79e7948c70dacc6bf",
+    "mtime": 1797158379.815256,
+    "seen": 1797158398.1108782,
+    "ast_hash": "69359f0a554eb414398532e3c7b5e507",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "site/components/Copy.tsx": {
-    "mtime": 1797063023.3996148,
-    "seen": 1797063888.9551933,
-    "ast_hash": "21aef70413063ab5c489c43ad52dde5a",
+    "mtime": 1797158192.5653484,
+    "seen": 1797158398.1108112,
+    "ast_hash": "e70d8b6d9f7652741839dd827c554e17",
     "semantic_hash": ""
   },
   "site/components/Sections.tsx": {
@@ -306,9 +306,9 @@
     "semantic_hash": ""
   },
   "site/tests/browser.mjs": {
-    "mtime": 1797158036.1830544,
-    "seen": 1797158043.8954413,
-    "ast_hash": "4d732892535054b0c134282001785d21",
+    "mtime": 1797158203.9885426,
+    "seen": 1797158398.1108563,
+    "ast_hash": "16b80e989b414753dafc69945f2d1d55",
     "semantic_hash": ""
   },
   "site/public/LICENSE.txt": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "docs/images/home.webp": {
-    "mtime": 1797071416.6591454,
-    "seen": 1797071476.8635626,
-    "ast_hash": "5c0872c37fbdacc59d61809236952a41",
+    "mtime": 1797158271.5196536,
+    "seen": 1797158398.1109147,
+    "ast_hash": "32f74f4b309fb7f0afc7396afadb925d",
     "semantic_hash": ""
   },
   "docs/images/tester.webp": {
@@ -438,9 +438,9 @@
     "semantic_hash": ""
   },
   "site/components/Navbar.tsx": {
-    "mtime": 1797158036.1807883,
-    "seen": 1797158043.8953793,
-    "ast_hash": "c076942e139df94ceff2f5dfd2ea5b1b",
+    "mtime": 1797158203.9861374,
+    "seen": 1797158398.1108134,
+    "ast_hash": "279b566f8be8131b76f431ff5b8d0d39",
     "semantic_hash": ""
   },
   "site/components/ReviewMap.tsx": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "docs/deck/build_deck.py": {
-    "mtime": 1797146049.1993406,
-    "seen": 1797146474.8926144,
-    "ast_hash": "72bb25bb0b877d1b549489f88e39b7fc",
+    "mtime": 1797158192.5667677,
+    "seen": 1797158398.1107752,
+    "ast_hash": "a040a32ca8dc20dcedc79e9d15f2b8ae",
     "semantic_hash": ""
   },
   "docs/deck/README.md": {
@@ -462,9 +462,9 @@
     "semantic_hash": ""
   },
   "docs/MCPcop-how-results-are-produced.pdf": {
-    "mtime": 1797146071.0127783,
-    "seen": 1797146474.8927479,
-    "ast_hash": "a67dacd5b3866471ef2ab3b1f48aa88e",
+    "mtime": 1797158274.066792,
+    "seen": 1797158398.1109076,
+    "ast_hash": "7e68fa1c42f15dfd11e578bddc701e76",
     "semantic_hash": ""
   },
   "docs/deck/assets/card-3.png": {
@@ -491,10 +491,10 @@
     "ast_hash": "6031550983527f11e689ae7af9c04674",
     "semantic_hash": ""
   },
-  "site/public/mcpcop-navbar-logo.png": {
-    "mtime": 1797158025.8710012,
-    "seen": 1797158043.895543,
-    "ast_hash": "b9a82317bf7385a3a374419938b3b997",
+  "site/next.config.mjs": {
+    "mtime": 1797158192.5653484,
+    "seen": 1797158398.1108398,
+    "ast_hash": "89810e44415e808703c3fb7942b79e02",
     "semantic_hash": ""
   },
   "site/package-lock.json": {

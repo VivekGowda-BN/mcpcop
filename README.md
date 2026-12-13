@@ -1,123 +1,100 @@
-<img src="site/public/mcpcop-logo.png" alt="MCPcop shield and star" width="64" height="64">
-
 # MCPcop
 
-Review a public GitHub repository, public MCP endpoint or Markdown skill file before enabling it. MCPcop includes three local agent skills and a web tester. Its static checks never call server tools or execute repository code.
+MCPcop helps you decide what to enable in a coding agent. **Audit** a skill, plugin, or Model Context Protocol (MCP) server before connecting it; **select** the installed skills that fit your task; and **estimate** how much of the model’s context those definitions will use.
 
-[**Open the live tester ↗**](https://mcpcop.vercel.app/tester) · [Homepage](https://mcpcop.vercel.app/) · [Copy the install command](https://mcpcop.vercel.app/#install)
+[Try the web tester](https://mcpcop.vercel.app/tester) · [Install](#install) · [Try a real example](#try-a-real-example) · [Project structure](#project-structure) · [MIT license](LICENSE)
 
-## 🧰 Tech stack
+[![MCPcop homepage hero: the GitHub MCP Server snapshot shows zero rule matches in eight of 25 candidate files at a pinned revision.](docs/images/home.webp)](https://mcpcop.vercel.app/)
 
-| Website | Local skills | Hosting |
+## The three skills
+
+| Skill | OpenCode command | What it does |
 | --- | --- | --- |
-| ![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0F172A?logo=tailwindcss&logoColor=38BDF8) | ![Python 3](https://img.shields.io/badge/Python_3-3776AB?logo=python&logoColor=white) | [![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)](https://mcpcop.vercel.app/) |
+| [mcp-audit](skills/mcp-audit/SKILL.md) | `/scanskillmcp <URL or file>` | Reads declarations and explains what the integration says it does. A match names the rule and the component, field, or line to review. `/skillmcpscan` is an alias. |
+| [use-best](skills/use-best/SKILL.md) | `/bestskillmcp <task>` | Compares your task with the skills already available to your agent. It names the smallest useful set, explains why each one fits, then applies them in the same conversation. |
+| [context-budget](skills/context-budget/SKILL.md) | `/contextskillmcp [task]` | Reports selected and used items, estimated input tokens, and service fees when prices are known. It keeps estimates separate from measured usage and leaves unknown prices or quotas unknown. |
 
-## 📸 Screenshots
+## Install
 
-[![Homepage showing the GitHub MCP Server repository scan](docs/images/home.webp)](https://mcpcop.vercel.app/)
-
-<details>
-<summary>Tester</summary>
-
-[![Tester with repository, endpoint and Markdown file inputs](docs/images/tester.webp)](https://mcpcop.vercel.app/tester)
-
-</details>
-
-## Install in one line
-
-From the project terminal (Node.js/npm required):
+From the project where you use your agent, run this with **Node.js, npm, and Git** installed:
 
 ```sh
-npx skills add VivekGowda-BN/mcpcop --agent opencode cursor claude-code antigravity grok --copy -y
+npx skills add https://mcpcop.vercel.app/mcpcop.git --agent opencode cursor claude-code antigravity grok --copy -y
 ```
 
-This installs `use-best`, `mcp-audit` and `context-budget` for all five agents in this project. For one client, keep only its name after `--agent`, or select it on the [install panel](https://mcpcop.vercel.app/#install). Ask your agent to use the skill by name. Scanning and budgeting require Python 3.
+This copies all three skills into the project for **OpenCode, Cursor, Claude Code, Antigravity, and Grok Build**. For just one client, keep its name after `--agent`, or [copy a command for your client](https://mcpcop.vercel.app/#install). Ask your agent to use the skill by name. The local audit and budget helpers require Python 3; the web tester needs no installation.
 
-For OpenCode's four slash aliases as well as the skills, use the dedicated checkout installer:
+<details>
+<summary><strong>OpenCode: install the slash commands too</strong></summary>
+
+The skills CLI installs skill definitions. For the four slash command names above, download the [OpenCode bundle](https://mcpcop.vercel.app/mcpcop-skills.tgz) and extract its `commands/` and `skills/` folders into your project’s `.opencode/` directory. Start a new OpenCode session.
+
+Alternatively, install from a checkout:
 
 ```sh
-git clone https://github.com/VivekGowda-BN/mcpcop.git
+git clone https://mcpcop.vercel.app/mcpcop.git
 cd mcpcop
 sh install.sh
 ```
 
-On Windows, if script execution is restricted, run `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1`. Both checkout installers default to the user's `~/.config/opencode/skills` and sibling `commands` directory. For project-only installation, use `--target .opencode/skills` (PowerShell: `-Target .opencode/skills`). Checkout installers replace MCPcop's named files.
+On Windows, use `.\install.ps1` instead of `sh install.sh`. The scripts replace MCPcop’s named skills and commands under `~/.config/opencode/`. To install in the checkout only, use `sh install.sh --target .opencode/skills` or `.\install.ps1 -Target .opencode/skills`.
 
-## The three commands
+</details>
 
-| Command | When to use it | What you get |
-| --- | --- | --- |
-| `/bestskillmcp [task]` | Start or continue a task | Selects and applies relevant installed skills without a chain of slash commands. |
-| `/scanskillmcp [URL or file]` | Before enabling a skill, MCP or plugin | Static review of purpose, technical mechanism, security matches, severity and suggested use. `/skillmcpscan` is an alias. |
-| `/contextskillmcp [task]` | Estimate the current task | A table of selected and used skills/tools, input-token estimates, usage units and fees where pricing is known. Context occupancy and available plan usage are shown separately. |
+## Try a real example
 
-**Try these in OpenCode** from this checkout:
-
-```text
-/bestskillmcp review the navigation in site/app/page.tsx
-/contextskillmcp
-/scanskillmcp examples/risky-mcp.json
-/scanskillmcp https://github.com/VivekGowda-BN/mcpcop
-```
-
-The scan accepts the current conversation's target when invoked without arguments. In a terminal, `python skills/mcp-audit/scripts/scan.py <URL-or-file> --human` shows source excerpts; the agent gets a filtered interpretation. The budget uses supplied or verified unit prices, never assumes an unknown service is free, and only computes a task's share of a five-hour or daily plan when the provider's limit is known in compatible units.
-
-### Hands-on test
-
-After installing, open a new OpenCode session in this checkout and run:
-
-```text
-/bestskillmcp review the navigation markup for accessibility; do not edit files.
-```
-
-Expected: a **Selected for this task** list naming the installed skills it will use (for example `frontend-ui-engineering`), followed by the review. It should not ask you to run another slash command.
-
-```text
-/scanskillmcp examples/risky-mcp.json
-```
-
-Expected: **MCP launch configuration**, the purpose and mechanism, then `CFG-001`, `CFG-002` and `CFG-003` with severities. Treat the matches as static evidence, not proof of an exploit. The alias `/skillmcpscan examples/risky-mcp.json` gives the same review.
-
-```text
-/contextskillmcp Estimate the tokens for inspecting examples/risky-mcp.json
-```
-
-Expected: a table with item, kind, status, estimated input tokens, quantity/unit and service fee. Locally computed items may say `Free`; unknown prices or plan quotas must say unavailable, not zero. In an active OpenCode session the helper also tries to report the last measured model input and any account meters exposed by the provider.
-
-If a command is not listed, confirm the files are in `~/.config/opencode/commands/` (or the project's `.opencode/commands/`) and start a new session. On Windows, use `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1` when script execution is restricted.
-
-## What the tester explains
-
-The tester is not only a score. Every result starts with **What it does**, then **How it was checked** and **What it can touch** before it lists matched rules:
-
-- **What it does** groups the definitions by capability — files, commands, network, Git, databases, cloud, messaging, payments, credentials and more — and names the tools behind each group.
-- **How it was checked** shows the transport or launch command, states that no tool was called, and separates static checks from runtime behavior.
-- **What it can touch** gives the permission surface in plain words, with the matching tool names.
-- **Risk score** follows that explanation, with the exact evidence and a next action for each finding.
-
-Three input modes:
-
-- **GitHub repository:** enter a public repository, directory or supported file URL. The inspector reads up to eight skill instructions, manifests or README files; individual files over 64 KiB are skipped.
-- **MCP endpoint:** enter a public HTTPS endpoint. The inspector reads tool definitions without authentication, redirects, stdio or tool execution. For private servers, use the local skill on a saved tools list.
-- **Skill file:** choose a non-empty `.md` file up to 64 KiB. Its text is checked in your browser and is not uploaded.
-
-## Verify without connecting to a server
-
-Use Python 3 for the audit and budget scripts. The scripts use the standard library and run locally.
+From a checkout, inspect the [sample MCP launch configuration](examples/risky-mcp.json) with Python. This reads the JSON without starting the configured servers:
 
 ```sh
-python skills/mcp-audit/scripts/audit_mcp.py examples/poisoned-tools.json
-python skills/mcp-audit/scripts/audit_mcp.py examples/clean-tools.json
 python skills/mcp-audit/scripts/audit_mcp.py examples/risky-mcp.json
 ```
 
-The expected scores are **100**, **0** and **36**, respectively. The risky config matches `CFG-001`, `CFG-002` and `CFG-003`. Add `--json` for machine-readable findings. To try budgeting, run `python skills/context-budget/scripts/budget.py examples/clean-tools.json` (expected: approximately 113 tokens across two tools).
+The report returns **36/100 · Medium risk**. It found three matches: `CFG-001` (medium), `CFG-002` (high), and `CFG-003` (medium). The score is the sum of their rule weights: **8 + 20 + 8**. It is not a probability. Compare the result with the [expected output](examples/expected.json), or add `--json` for machine-readable findings.
 
-In a standalone terminal, supply the model window yourself. For example, `python skills/context-budget/scripts/budget.py examples/clean-tools.json --limit 16000 --used 4000` reports **~0.71%** for the tool definitions and **25%** for the supplied input usage. These example values are not an account quota. Loaded tools may already be included in input usage; the report does not add them twice. No paid MCP or API key is required.
+In OpenCode, try `/scanskillmcp examples/risky-mcp.json` for the plain-language review. The skill uses `scan.py` to explain the matches, scope, and suggested use; `audit_mcp.py` is the scored JSON audit shown above.
 
-## Run the website and tester
+Two other ways to try the toolkit:
 
-From the project root, with Node.js 24, npm, Python 3 and `tar` available:
+- **Select skills:** `/bestskillmcp review the navigation for keyboard accessibility` shows which installed skills fit and proceeds with the review.
+- **Estimate context offline:** `python skills/context-budget/scripts/budget.py examples/clean-tools.json --limit 16000 --used 4000` estimates **113 tokens** for two tool definitions, about **0.71%** of the supplied window. It reports the supplied **4,000 / 16,000 (25%)** separately because that usage may already include the definitions.
+
+## What the web tester reads
+
+| Input | What happens |
+| --- | --- |
+| Public GitHub repository, directory, or supported file | The server reads candidate skill instructions, manifests, or README files from GitHub. Repository scans cover up to eight files, up to 64 KiB each. The homepage cards show dated, pinned snapshots with their coverage. |
+| Public HTTPS MCP endpoint | The inspector requests metadata and lists tool definitions. It does not authenticate, follow redirects, or invoke a server tool. For a private server, audit a saved tools list locally. |
+| Local Markdown skill file | Your browser checks a non-empty `.md` file up to 64 KiB. The file is not uploaded. |
+
+The [shared rules](skills/mcp-audit/rules/risk-rules.json) check patterns such as instruction overrides, hidden content, hardcoded credentials, and risky launch settings. A finding is evidence to inspect; **“No issues found by these checks”** applies only to what was read. Static inspection cannot tell you how a tool will behave at runtime.
+
+## Project structure
+
+```text
+skills/                      Installable agent skills
+  mcp-audit/
+    SKILL.md                 Agent workflow for reviewing a target
+    rules/risk-rules.json    Rule definitions shared by Python and the website
+    scripts/                 scan.py (review) and audit_mcp.py (scored audit)
+  use-best/SKILL.md          Skill selection workflow
+  context-budget/
+    SKILL.md                 Task and tool-definition budgeting workflow
+    scripts/                 budget.py and task_report.py
+commands/                    OpenCode slash commands and the scan alias
+examples/                    Sample inputs and expected audit results
+site/                        Next.js / TypeScript website and tester
+  app/                       Pages and public inspection API routes
+  components/                Navbar, snapshot cards, installer, and tester UI
+  lib/                       Scanning, analysis, and bounded network reads
+  scripts/                   Sync rules, examples, and the downloadable bundle
+  tests/                     Scanner parity, transport, rendering, and browser checks
+docs/                        Screenshots and the results walkthrough (PPTX and PDF)
+install.sh, install.ps1      Checkout installers for OpenCode
+```
+
+## Develop and contribute
+
+With Node.js 24, npm, Python 3, and `tar` available:
 
 ```sh
 cd site
@@ -125,14 +102,8 @@ npm ci
 npm run dev
 ```
 
-Open [the homepage](http://localhost:3000) or [the tester](http://localhost:3000/tester). The sample report on the homepage opens its pinned revision directly in the tester. The GitHub repo mode calls the public GitHub API from the local server; no token is required or read.
+Open [localhost:3000](http://localhost:3000) or the [local tester](http://localhost:3000/tester). To change detection behavior, edit the shared rule file under `skills/`, add or update an example, and record its expected result in `examples/expected.json`. The website syncs these source files before tests and builds.
 
-Interpret the result before enabling a server. “No issues found by these checks” is not a security guarantee. Static checks cannot see future changes or attacks in runtime tool output. Use narrow agent permissions and human approval for sensitive actions.
+From `site/`, run `npm test` and `npm run build`. For the browser suite, serve the build with `npm run start -- --hostname 127.0.0.1 --port 3197`, then run `npm run test:browser` in another terminal with Chrome installed.
 
-## Development
-
-`skills/mcp-audit/rules/risk-rules.json` is the shared rule source. The predev, prebuild and pretest scripts sync it and the example fixtures into `site/`. Change the source file, add a fixture, and update `examples/expected.json` rather than editing generated copies.
-
-From `site/`, run `npm test` for parity, analysis and repository-parser checks, and `npm run build` for the production build. For browser checks, start the build with `npm run start -- --hostname 127.0.0.1 --port 3197` and run `npm run test:browser` in another terminal with Chrome installed.
-
-See [the tester spec](site/TESTER_SPEC.md) for inspection limits and threat boundaries, [the security policy](SECURITY.md) for reporting issues, and [LICENSE](LICENSE) for the project license.
+[Tester specification](site/TESTER_SPEC.md) · [How results are produced (PDF)](docs/MCPcop-how-results-are-produced.pdf) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md)

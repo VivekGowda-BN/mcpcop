@@ -279,6 +279,8 @@ code {
   width: 28px;
   height: 28px;
   flex: 0 0 auto;
+  background: var(--nav-ink);
+  border-radius: 4px;
   transition:
     width 620ms cubic-bezier(0.22, 1, 0.36, 1),
     height 620ms cubic-bezier(0.22, 1, 0.36, 1);

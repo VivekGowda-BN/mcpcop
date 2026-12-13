@@ -267,7 +267,7 @@ def slide_title():
         x += 1.8
 
     tf = textbox(s, 0.85, 6.55, 7.0, 0.5)
-    para(tf, "npx skills add VivekGowda-BN/mcpcop --agent opencode cursor claude-code antigravity grok --copy -y",
+    para(tf, "npx skills add https://mcpcop.vercel.app/mcpcop.git --agent opencode cursor claude-code antigravity grok --copy -y",
          size=8.2, color=PALE, font=MONO, first=True)
 
     pic = picture(s, ASSETS / "card-3.png", 8.25, 1.15, w=4.35,
@@ -1354,7 +1354,7 @@ def slide_repo():
     tf = textbox(s, 8.65, 1.84, 3.7, 0.25)
     para(tf, "INSTALL", size=7.2, color=BRAND, bold=True, font=MONO, first=True)
     tf = textbox(s, 8.65, 2.1, 3.78, 0.85)
-    para(tf, "npx skills add VivekGowda-BN/mcpcop --agent opencode cursor claude-code antigravity grok --copy -y", size=7.3, color=INK, font=MONO, line=1.25, first=True)
+    para(tf, "npx skills add https://mcpcop.vercel.app/mcpcop.git --agent opencode cursor claude-code antigravity grok --copy -y", size=7.3, color=INK, font=MONO, line=1.25, first=True)
 
     rect(s, 8.45, 3.26, 4.18, 1.32, fill=SURFACE, line=LINE, radius=0.04)
     tf = textbox(s, 8.65, 3.4, 3.7, 0.25)

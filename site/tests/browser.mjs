@@ -33,9 +33,10 @@ try {
     const brandMark = page.locator("header .brand img");
     assert.equal(await brandMark.count(), 1);
     assert.ok(await brandMark.evaluate(el => el.naturalWidth > 0));
+    assert.equal(await brandMark.getAttribute("src"), await page.locator('link[rel="icon"]').getAttribute("href"));
     assert.equal(await brandMark.evaluate(el => getComputedStyle(el).filter), "none");
     await page.getByLabel("Install for").selectOption("Cursor");
-    assert.match(await page.locator(".installer code").innerText(), /--agent cursor --copy -y$/);
+    assert.equal(await page.locator(".installer code").innerText(), "npx skills add https://mcpcop.vercel.app/mcpcop.git --agent cursor --copy -y");
     await page.locator("#install").scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelector("header")?.getAttribute("data-scrolled") === "true");
     await page.waitForFunction(() => parseFloat(getComputedStyle(document.querySelector("header .header-inner")).borderRadius) > 0);
