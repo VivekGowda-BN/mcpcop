@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import rules from "../lib/risk-rules.json";
 import { snapshots, type Snapshot } from "../lib/snapshots";
 
@@ -12,20 +12,18 @@ function levelEntries(sample: Snapshot) {
     .filter(([, count]) => count > 0);
 }
 
-export default function CaseFile() {
-  const [index, setIndex] = useState(0);
-  const sample = snapshots[index];
+function SnapshotFace({ sample }: { sample: Snapshot }) {
   const reviewed = Math.round((sample.files / sample.candidates) * 100);
   const findings = levelEntries(sample);
 
   return (
-    <aside className="report" aria-label="Repository scan snapshots">
+    <>
       <div className="report-head">
         <span>Pinned snapshot</span>
         <span>rev {sample.ref.slice(0, 8)}</span>
       </div>
 
-      <div className="report-main" aria-live="polite">
+      <div className="report-main">
         <p className="report-repo">{sample.repo}</p>
         <h2>{sample.name}</h2>
         <p className="report-context">
@@ -105,6 +103,44 @@ export default function CaseFile() {
         </p>
       </div>
 
+    </>
+  );
+}
+
+export default function CaseFile() {
+  const [turn, setTurn] = useState(0);
+  const index = turn % snapshots.length;
+  const sample = snapshots[index];
+  const cycle = () => setTurn((current) => current + 1);
+
+  return (
+    <aside className="snapshot-deck" aria-label="Repository scan snapshots">
+      <div className="snapshot-pile">
+        {snapshots.map((snapshot, position) => {
+          const depth = (position - index + snapshots.length) % snapshots.length;
+          return (
+            <article
+              key={snapshot.id}
+              className="report"
+              style={{ "--depth": depth } as CSSProperties}
+              data-returning={turn > 0 && depth === snapshots.length - 1}
+              inert={depth !== 0}
+            >
+              <SnapshotFace sample={snapshot} />
+            </article>
+          );
+        })}
+        <button
+          className="snapshot-hit"
+          type="button"
+          aria-label="Show next snapshot"
+          tabIndex={-1}
+          onClick={cycle}
+        />
+      </div>
+      <p className="sr-only" role="status">
+        Snapshot {index + 1} of {snapshots.length}: {sample.name}
+      </p>
       <div className="report-foot">
         <a href={`/tester?sample=${sample.id}#scan-input`}>
           Inspect this revision
@@ -115,7 +151,7 @@ export default function CaseFile() {
           </span>
           <button
             type="button"
-            onClick={() => setIndex((index + 1) % snapshots.length)}
+            onClick={cycle}
           >
             Next snapshot
           </button>

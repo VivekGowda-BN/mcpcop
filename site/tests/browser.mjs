@@ -35,6 +35,18 @@ try {
     assert.ok(await brandMark.evaluate(el => el.naturalWidth > 0));
     assert.equal(await brandMark.getAttribute("src"), await page.locator('link[rel="icon"]').getAttribute("href"));
     assert.equal(await brandMark.evaluate(el => getComputedStyle(el).filter), "none");
+    assert.equal(await report.locator(".report[inert]").count(), 2);
+    await report.getByRole("button", { name: "Show next snapshot" }).click();
+    await report.getByRole("heading", { name: "UI UX Pro Max" }).waitFor();
+    assert.equal(await report.locator('[data-returning="true"]').evaluate(el => getComputedStyle(el).animationName), "snapshot-to-back");
+    const nextSnapshot = report.getByRole("button", { name: "Next snapshot", exact: true });
+    await nextSnapshot.focus();
+    await nextSnapshot.press("Space");
+    await report.getByRole("heading", { name: "MCP reference servers" }).waitFor();
+    await nextSnapshot.press("Enter");
+    await report.getByRole("heading", { name: "GitHub MCP Server" }).waitFor();
+    assert.ok(await nextSnapshot.evaluate(el => el === document.activeElement));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.getByLabel("Install for").selectOption("Cursor");
     assert.equal(await page.locator(".installer code").innerText(), "npx skills add https://mcpcop.vercel.app/mcpcop.git --agent cursor --copy -y");
     await page.locator("#install").scrollIntoViewIfNeeded();
@@ -49,7 +61,7 @@ try {
     assert.match(headerStyle.blur, /blur/);
     assert.ok(headerStyle.duration >= 600);
     assert.ok(await page.locator(".review-map").isVisible());
-    assert.match(await report.locator(".report-context").innerText(), /text patterns, not exploits/i);
+    assert.match(await report.locator(".report:not([inert]) .report-context").innerText(), /text patterns, not exploits/i);
     const testerLink = page.locator("header").getByRole("link", {name:"Open tester"});
     await testerLink.click();
     await page.getByRole("heading",{level:1,name:/Inspect what you/}).waitFor();
@@ -83,10 +95,12 @@ try {
       });
     }
     assert.equal(await report.evaluate(el=>getComputedStyle(el).animationName),"none");
-    await report.getByRole("button",{name:"Next snapshot"}).click();
+    await nextSnapshot.click();
     await report.getByRole("heading",{name:"UI UX Pro Max"}).waitFor();
-    await report.locator(".report-list-label").waitFor();
-    await report.getByRole("button",{name:"Next snapshot"}).click();
+    await report.locator(".report:not([inert]) .report-list-label").waitFor();
+    assert.equal(await report.locator('[data-returning="true"]').evaluate(el => getComputedStyle(el).animationName), "none");
+    assert.equal(await page.locator(".hero-copy h1").evaluate(el => getComputedStyle(el).animationName), "none");
+    await nextSnapshot.click();
     await report.getByRole("heading",{name:"MCP reference servers"}).waitFor();
     await report.getByRole("link",{name:"Inspect this revision"}).click();
     await page.waitForFunction(() => document.querySelector("input")?.value.includes("modelcontextprotocol/servers/tree/"));
