@@ -11,6 +11,12 @@ Applies to every agent and every session in this repo.
 6. Before ending a session: graph and CHANGELOG.md current, tests passing.
 If Graphify or Ponytail is not installed, stop and tell the user how to install it before writing code.
 
+## Finish and publish each task
+- For each prompt that changes the project, finish the requested work, run the tests and production build, and review the results. Unless the user asks to hold the changes, commit and push the verified task changes to the current branch's GitHub upstream without waiting for another prompt. Report the branch and commit after the push succeeds. A question or a task with no publishable changes needs no commit.
+- Stage task files by explicit path. Before pushing, check the destination, staged paths and diff, and **all commits** ahead of the upstream. Leave unrelated work alone. If checks fail or the outgoing history includes unrelated or sensitive material, stop the push and report the blocker without quoting sensitive values. Never force-push to bypass it.
+- Keep internal Markdown local, including design briefs, PRDs, technical/tester specs, prompts, and unpublished plans—even when Git already tracks them. Public documentation such as the README, installation commands, skill definitions, this workflow, and non-sensitive changelog entries may be published when relevant.
+- Never publish credentials, API keys, tokens, private keys, `.env` files, private scan inputs, or undisclosed vulnerability reports or reproduction details, regardless of filename. Apply the same review to generated graphs, logs, screenshots, archives, and other attachments: leave them local if they contain excluded material or cannot be reviewed. If a real credential was exposed, notify the user privately to revoke or rotate it; removing it in a later commit does not erase it from history.
+
 ## Skills to use when relevant
 GSD for multi-step work. Impeccable, UI/UX Pro Max, Taste for visual design. Playwright for browser tests. Security skills for anything touching the tester backend.
 
