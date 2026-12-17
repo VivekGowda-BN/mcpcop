@@ -100,9 +100,8 @@ export default function Tester() {
             run.
           </p>
           <p className="tester-explainer">
-            MCPcop reads what the integration declares and reports the rules
-            that matched. It does not install packages, execute repository code,
-            or call a tool.
+            See what the integration declares, its static review score, and why
+            points were deducted. No Git checkout or installation is needed.
           </p>
           <a className="button button-primary" href="#scan-input">
             Start an inspection

@@ -1,4 +1,5 @@
 import { artifactFindings, object, type Finding } from "./scan";
+import { scoreFindings } from "./score";
 export type RepoLocation = {
   owner: string;
   repo: string;
@@ -6,6 +7,7 @@ export type RepoLocation = {
   path: string;
 };
 export type SkillReport = {
+  safetyScore: number | null;
   name: string;
   path: string;
   description: string;
@@ -18,6 +20,7 @@ export type SkillReport = {
   kind: string;
 };
 export type RepoReport = {
+  safetyScore: number | null;
   kind: "repo";
   repo: {
     label: string;
@@ -226,7 +229,7 @@ export function readSkill(
   const findings = artifactFindings(path, source);
   const notes = findings.length
     ? ["Review each marked passage in context before installing. A documented example can match a rule too."]
-    : ["No issues found by these checks. Review the referenced implementation and grant only required permissions."];
+    : [source.trim() ? "No issues found by these checks. Review the referenced implementation and grant only required permissions." : "No text was available to assess."];
   let kind = /SKILL\.md$/i.test(path) ? "Agent skill" : "Repository documentation";
   let displayName = name, purpose = description;
   if (path.endsWith(".json")) {
@@ -246,7 +249,7 @@ export function readSkill(
     }
   }
   return {
-    kind, findings, name: displayName,
+    kind, findings, safetyScore: scoreFindings(findings, !!source.trim()), name: displayName,
     path,
     description,
     what:
@@ -289,6 +292,7 @@ export function summarizeRepo(
     summary += `Found ${total} candidate files, but none could be read within the inspection limits.`;
   return {
     kind: "repo",
+    safetyScore: scoreFindings(skills.flatMap(skill => skill.findings), skills.some(skill => skill.safetyScore != null)),
     repo: {
       label,
       url: `https://github.com/${location.owner}/${location.repo}`,

@@ -4,12 +4,13 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-from audit_mcp import RULES, collect_config_texts, collect_tool_texts, scan
+from audit_mcp import RULES, collect_config_texts, collect_tool_texts, scan, score
 
 
 def local_report(path):
@@ -18,12 +19,17 @@ def local_report(path):
     if len(data) > 1024 * 1024:
         raise ValueError("File exceeds the 1 MiB limit.")
     text = data.decode("utf-8-sig")
+    if not text.strip() or "\0" in text:
+        raise ValueError("Expected a non-empty text file.")
     if path.lower().endswith(".md"):
         items = [("Instructions", text)]
         scopes, kind = {"text", "config"}, "Skill instructions"
     else:
         value = json.loads(text)
         if isinstance(value, dict) and ("mcpServers" in value or "servers" in value):
+            servers = value.get("mcpServers", value.get("servers"))
+            if not isinstance(servers, dict) or not all(isinstance(s, dict) for s in servers.values()):
+                raise ValueError("Expected an MCP launch configuration.")
             items, scopes, kind = collect_config_texts(value), {"config"}, "MCP launch configuration"
         elif isinstance(value, dict) and "name" in value and "tools" not in value:
             items, scopes, kind = [("Manifest", text)], {"text", "config"}, "Plugin/package manifest"
@@ -33,7 +39,8 @@ def local_report(path):
                 raise ValueError("Expected a tools list, MCP config, skill or plugin manifest.")
             items = [item for tool in tools for item in collect_tool_texts(tool)]
             scopes, kind = {"text", "long_text"}, "MCP tool definitions"
-    return [{"kind": kind, "what": text, "findings": scan(items, scopes)}]
+    inspected = any(value.strip() for _, value in items)
+    return [{"kind": kind, "what": text, "findings": scan(items, scopes), "inspected": inspected}]
 
 
 def remote_report(target):
@@ -50,9 +57,12 @@ def remote_report(target):
         raise ValueError("Report exceeds inspection limits.")
     report = json.loads(raw)
     if repo:
+        print(f"Coverage: {int(report['counts']['skills'])} of {int(report['counts']['total'])} candidate files read.")
+        for item in report["skills"]:
+            item["inspected"] = item["safetyScore"] is not None
         return report["skills"]
     return [{"kind": "MCP tool definitions", "what": report["analysis"]["what"],
-             "how": report["analysis"]["how"], "findings": report["findings"]}]
+             "how": report["analysis"]["how"], "findings": report["findings"], "inspected": report["safetyScore"] is not None}]
 
 
 # Fixed, local vocabulary: the agent receives interpretations, never remote prose.
@@ -118,12 +128,14 @@ def explain(item, index, human, label):
         if re.search(pattern, text, re.I):
             signals.append(detail)
     print("Workflow signals:", ", ".join(dict.fromkeys(signals)) or "none established by these checks")
-    matched = {f["rule"] for f in item.get("findings", [])}
+    matched = Counter(f["rule"] for f in item["findings"])
     severities = {f["severity"] for f in item.get("findings", [])}
     for rule in RULES["rules"]:
         if rule["id"] in matched:
-            print(f"{rule['severity'].upper()} {rule['id']}: {rule['title']}. {rule['why']}")
-    if not matched:
+            count = matched[rule["id"]]
+            points = RULES["severity_points"][rule["severity"]]
+            print(f"{rule['title']} ({rule['severity']}, {count} x {points} points deducted). {rule['why']} [{rule['id']}]")
+    if not matched and item["inspected"]:
         print("No issues found by these checks.")
     if "critical" in severities:
         print("Suggested use: do not enable or run this until the marked text is removed or explained and the implementation is reviewed.")
@@ -143,14 +155,17 @@ def main():
     args = parser.parse_args()
     try:
         items = remote_report(args.target) if "://" in args.target else local_report(args.target)
-        if not items:
-            print("No supported files were inspected; no security assessment is available.")
+        if not any(item["inspected"] for item in items):
+            parser.exit(2, "Not scored: no usable declarations were inspected.\n")
+        deductions, _ = score([finding for item in items for finding in item["findings"]])
+        print(f"Static review score: {100 - deductions}/100")
+        print("Starts at 100; severity-weighted deductions stop at zero. This measures only inspected declarations, not runtime safety.")
         for index, item in enumerate(items, 1):
             explain(item, index, args.human, target_label(args.target))
     except HTTPError as error:
-        parser.exit(2, f"Inspection returned HTTP {error.code}. Check the public URL or retry later.\n")
+        parser.exit(2, f"Not scored: inspection returned HTTP {error.code}. Check the public URL or retry later.\n")
     except (KeyError, AttributeError, ValueError, TypeError, OSError, URLError):
-        parser.exit(2, "Inspection failed. Check the input format, public URL and inspection limits.\n")
+        parser.exit(2, "Not scored: inspection failed. Check the input format, public URL and inspection limits.\n")
 
 
 if __name__ == "__main__":

@@ -45,9 +45,10 @@ export function Install() {
           <p className="kicker">Install</p>
           <h2>Install the three skills.</h2>
           <p>
-            Run this in the project where you want the agent to work. The
-            command copies plain SKILL.md files into the client&rsquo;s project
-            folder.
+              Run the first command in your project. After it succeeds, run
+              the second to choose context reports for every prompt or only
+              when you type /contextskillmcp. Skill selection always requires
+              /bestskillmcp.
           </p>
           <div className="notes">
             <p>

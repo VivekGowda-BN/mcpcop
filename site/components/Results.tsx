@@ -1,7 +1,6 @@
 import type { scan } from "../lib/scan";
 import type { RepoReport, SkillReport } from "../lib/repo";
-
-type Severity = "critical" | "high" | "medium" | "low";
+import { severityPoints } from "../lib/score";
 
 function action(severity: string) {
   if (severity === "critical")
@@ -15,16 +14,20 @@ function title(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function state(findings: SkillReport["findings"]) {
-  if (!findings.length) return { label: "No matches", tone: "none" };
-  const severe = findings.some(
-    (finding) =>
-      finding.severity === "critical" || finding.severity === "high",
+function Score({ score, findings }: { score: number | null; findings: SkillReport["findings"] }) {
+  return (
+    <div className="verdict-line">
+      <h3>Static review score: {score == null ? "Not scored" : `${score}/100`}</h3>
+      {score == null ? <p>No usable declarations were inspected.</p> : <>
+        <p>{findings.length ? "Starts at 100. Deductions accumulate down to zero:" : "No issues found by these checks."}</p>
+        {findings.length > 0 && <ul>{Object.entries(severityPoints).map(([severity, points]) => {
+          const count = findings.filter(finding => finding.severity === severity).length;
+          return count > 0 && <li key={severity}>{title(severity)}: {count} × {points} = −{count * points} points</li>;
+        })}</ul>}
+        <p>Higher means fewer concerns in the inspected material. Runtime behavior was not tested.</p>
+      </>}
+    </div>
   );
-  return {
-    label: `${findings.length} ${findings.length === 1 ? "match" : "matches"}`,
-    tone: severe ? "high" : "medium",
-  };
 }
 
 function Skill({
@@ -34,7 +37,7 @@ function Skill({
   skill: SkillReport;
   open?: boolean;
 }) {
-  const result = state(skill.findings);
+  const tone = skill.findings[0]?.severity ?? "none";
   return (
     <details className="skill" open={open}>
       <summary>
@@ -44,8 +47,8 @@ function Skill({
             {skill.kind} · {skill.path}
           </small>
         </span>
-        <span className={`skill-state skill-state-${result.tone}`}>
-          {result.label}
+        <span className={`skill-state skill-state-${tone}`}>
+          {skill.safetyScore == null ? "Not scored" : `${skill.safetyScore}/100`}
         </span>
       </summary>
       <div className="skill-body">
@@ -83,7 +86,7 @@ function Skill({
                 data-severity={finding.severity}
               >
                 <strong>
-                  {finding.severity} · {finding.title}
+                  {finding.title} · {finding.severity} (−{severityPoints[finding.severity]})
                 </strong>
                 <p>
                   <code>
@@ -110,13 +113,6 @@ function Skill({
 
 function RepoResult({ report }: { report: RepoReport }) {
   const findings = report.skills.flatMap((skill) => skill.findings);
-  const levels = (["critical", "high", "medium", "low"] as Severity[])
-    .map((level) => [
-      level,
-      findings.filter((finding) => finding.severity === level).length,
-    ] as const)
-    .filter(([, count]) => count > 0);
-
   const firstMatch = report.skills.findIndex(
     (skill) => skill.findings.length > 0,
   );
@@ -134,26 +130,14 @@ function RepoResult({ report }: { report: RepoReport }) {
             <b>{report.counts.skills}</b>
             <span>of {report.counts.total} candidate files</span>
           </div>
-          <div>
-            <b>{findings.length}</b>
-            <span>{findings.length === 1 ? "rule match" : "rule matches"}</span>
-          </div>
         </div>
       </div>
       <div className="result-meta">
         {!!report.repo.language && <span>{report.repo.language}</span>}
         {report.repo.stars > 0 && <span>{report.repo.stars} stars</span>}
-        <span>Pinned public tree</span>
-        {levels.length ? (
-          levels.map(([level, count]) => (
-            <span className={`level level-${level}`} key={level}>
-              {count} {level}
-            </span>
-          ))
-        ) : (
-          <span className="level level-none">No matches</span>
-        )}
+        <span>Public repository</span>
       </div>
+      <Score score={report.safetyScore} findings={findings} />
       <details className="read-method">
         <summary>How this was read</summary>
         <ul>
@@ -194,6 +178,7 @@ export default function Results({
     return (
       <div className="results repo-results" aria-live="polite">
         <p className="result-kicker">Skill review</p>
+        <Score score={result.document.safetyScore} findings={result.document.findings} />
         <Skill skill={result.document} open />
       </div>
     );
@@ -201,6 +186,7 @@ export default function Results({
   return (
     <div className="results" aria-live="polite">
       <p className="result-kicker">Detailed scan report</p>
+      <Score score={result.safetyScore} findings={result.findings} />
       <h3>What it does</h3>
       <p>{result.analysis.what}</p>
       {!!result.analysis.declarations?.length && (
@@ -233,17 +219,6 @@ export default function Results({
           </div>
         </>
       )}
-      <div className="verdict-line">
-        <h3>{result.level}</h3>
-        <p>Risk score: {result.score}/100</p>
-        <meter min={0} max={100} value={result.score} aria-label="Risk score" />
-        {!result.findings.length && (
-          <p>
-            None of the checked rules matched. That is not a security guarantee:
-            runtime output and later changes are outside this check.
-          </p>
-        )}
-      </div>
       {result.findings.map((finding, index) => (
         <article
           className="finding"
@@ -251,7 +226,7 @@ export default function Results({
           data-severity={finding.severity}
         >
           <small className="finding-label">
-            {finding.severity} · {finding.rule}
+            {finding.severity} · −{severityPoints[finding.severity]} points · {finding.rule}
           </small>
           <h3>{finding.title}</h3>
           <code>{finding.where}</code>

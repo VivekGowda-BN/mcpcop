@@ -10,6 +10,7 @@ execFileSync("tar", [
   "skills/mcp-audit/rules/risk-rules.json", "skills/use-best/SKILL.md",
   "skills/context-budget/SKILL.md", "skills/context-budget/scripts/budget.py",
   "skills/context-budget/scripts/task_report.py", "skills/mcp-audit/scripts/scan.py",
+  "skills/context-budget/scripts/configure.py",
   "commands/bestskillmcp.md", "commands/scanskillmcp.md",
   "commands/skillmcpscan.md", "commands/contextskillmcp.md",
 ]);

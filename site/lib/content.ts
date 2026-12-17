@@ -13,17 +13,17 @@ export const navigation = [
 export const commands = [
   [
     "/bestskillmcp",
-    "Pick the smallest useful set of installed skills for a task, then apply them in the same conversation.",
+    "Only when you type this command: pick the smallest useful set of installed skills for this task and apply them.",
     "Try: /bestskillmcp review the keyboard navigation in this project",
   ],
   [
     "/scanskillmcp",
-    "Read a public repository, MCP endpoint, or local definition before enabling it. Findings name the component, field, or line that matched.",
+    "Score a public repository, MCP endpoint, or local definition before enabling it. See what it declares and why points were deducted.",
     "Try: /scanskillmcp examples/risky-mcp.json",
   ],
   [
     "/contextskillmcp",
-    "Estimate the task's input tokens and known fees. Local skills and files show as free; unknown remote prices stay unknown.",
+    "Report this prompt’s estimated tokens and known fees. Choose every-prompt or on-demand reporting at setup; change it with /contextskillmcp settings.",
     "Try: /contextskillmcp estimate the task we just planned",
   ],
 ];
@@ -53,7 +53,7 @@ export const checks = [
 
 export const steps = [
   "Point MCPcop at a public repository, an endpoint, or a Markdown file.",
-  "Read the summary and the rules that matched.",
+  "Read the static review score and the reason for each deduction.",
   "Open the component, field, or line named in each finding.",
   "Decide what to enable, then keep approval on sensitive actions.",
 ];

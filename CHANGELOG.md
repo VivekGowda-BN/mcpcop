@@ -20,3 +20,5 @@
 - 2026-12-13: Matched the navbar logo to the browser tab, refreshed the README with a hero-only screenshot and project guide, and added a project-branded Git URL so installation commands no longer require a personal handle.
 - 2026-12-17: Documented when to push completed tasks and how to keep credentials, internal plans, and private security reports out of outgoing commits.
 - 2026-12-17: Stacked the three pinned hero reports into a click-to-cycle deck and added hero text and scroll-linked heading reveals that respect reduced motion.
+- 2026-12-18: Added severity-based static review scores, deductions and coverage to the snapshots, tester and audit skill, and made agent-mediated install requests trigger review before approval.
+- 2026-12-18: Made skill selection explicit-only, added project-level onboarding for on-demand or every-prompt context reports, and shortened hero snapshots to the score, leading concern and coverage.

@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import rules from "../lib/risk-rules.json";
+import { staticScore, severityPoints } from "../lib/score";
 import { snapshots, type Snapshot } from "../lib/snapshots";
 
 const levels = ["critical", "high", "medium", "low"] as const;
@@ -15,6 +16,8 @@ function levelEntries(sample: Snapshot) {
 function SnapshotFace({ sample }: { sample: Snapshot }) {
   const reviewed = Math.round((sample.files / sample.candidates) * 100);
   const findings = levelEntries(sample);
+  const reasons = rules.rules.filter(rule => sample.rules.includes(rule.id));
+  reasons.sort((a, b) => severityPoints[b.severity] - severityPoints[a.severity]);
 
   return (
     <>
@@ -27,28 +30,32 @@ function SnapshotFace({ sample }: { sample: Snapshot }) {
         <p className="report-repo">{sample.repo}</p>
         <h2>{sample.name}</h2>
         <p className="report-context">
-          Static check of one pinned revision. Matches are text patterns, not
-          exploits.
+          Higher means fewer concerns in the files read.
         </p>
 
         <div className="report-metrics">
           <div className="report-count">
-            <b>{sample.matches}</b>
-            <span>{sample.matches === 1 ? "rule match" : "rule matches"}</span>
+            <b>{staticScore(sample.levels, sample.files > 0) ?? "—"}</b>
+            <span>/ 100 · Static review score</span>
           </div>
           <div className="report-levels">
             {findings.length ? (
               findings.map(([level, count]) => (
                 <span className={`level level-${level}`} key={level}>
-                  {count} {level}
+                  −{count * severityPoints[level]} · {level}
                 </span>
               ))
             ) : (
-              <span className="level level-none">No matches</span>
+              <span className="level level-none">No deductions</span>
             )}
           </div>
         </div>
 
+        <p className="report-clean">
+          {reasons.length ? <><strong>Review first:</strong> {reasons[0].title}.
+            {reasons.length > 1 && ` Plus ${reasons.length - 1} other ${reasons.length === 2 ? "concern" : "concerns"}.`}</> :
+            "No issues found by these checks."}
+        </p>
         <div className="coverage">
           <div className="coverage-track" aria-hidden="true">
             <span style={{ width: `${reviewed}%` }} />
@@ -59,47 +66,8 @@ function SnapshotFace({ sample }: { sample: Snapshot }) {
           </p>
         </div>
 
-        {sample.rules.length ? (
-          <>
-            <p className="report-list-label">
-              Matched rule types · {sample.rules.length}
-            </p>
-            <ul className="report-findings">
-              {sample.rules.map((id) => {
-                const rule = rules.rules.find((item) => item.id === id);
-                return (
-                  <li key={id} data-severity={rule?.severity ?? "low"}>
-                    <span className="finding-name">
-                      {rule?.title ?? "Matched rule"}
-                    </span>
-                    <span className="finding-meta">
-                      <code>{id}</code>
-                      <em>{rule?.severity ?? "low"}</em>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        ) : (
-          <p className="report-clean">
-            No checked rule matched. This is not a safety rating.
-          </p>
-        )}
-
         <p className="report-note">
-          {sample.matches ? (
-            <>
-              <strong>A match is a line to review, not a verdict.</strong>{" "}
-              Matches can include documentation examples. Scanned{" "}
-              {sample.scanned}.
-            </>
-          ) : (
-            <>
-              Scanned {sample.scanned}. Static checks cannot see runtime
-              behavior or later changes.
-            </>
-          )}
+          {sample.scanned} · Static checks only; runtime not tested.
         </p>
       </div>
 

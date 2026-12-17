@@ -8,6 +8,9 @@ for (const [name, want] of Object.entries(expected))
   test(name, () => {
     const file = `../examples/${name}`;
     const actual = scan(JSON.parse(readFileSync(file, "utf8")));
+    assert.equal(actual.safetyScore, 100 - want.score);
+    const skillOutput = execFileSync("python", ["../skills/mcp-audit/scripts/scan.py", file], { encoding: "utf8" });
+    assert.ok(skillOutput.includes(`Static review score: ${actual.safetyScore}/100`));
     const python = JSON.parse(
       execFileSync(
         "python",
@@ -27,6 +30,11 @@ for (const [name, want] of Object.entries(expected))
         want,
       );
   });
+
+test("empty tools and server maps are not scored", () => {
+  assert.equal(scan([]).safetyScore, null);
+  assert.equal(scan({ mcpServers: {} }).safetyScore, null);
+});
 
 test("marks local skills and files free without inventing remote prices", () => {
   const plan = {

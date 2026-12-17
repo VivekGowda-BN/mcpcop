@@ -1,4 +1,5 @@
 import rules from "./risk-rules.json";
+import { scoreFindings } from "./score";
 import { analyzeConfig, analyzeTools, type Analysis } from "./analyze";
 export const maxBytes = 1024 * 1024;
 export const tooLarge = "Input exceeds the inspection limits.";
@@ -54,17 +55,17 @@ export function scan(data: unknown) {
   const config = object(data) && ("mcpServers" in data || "servers" in data);
   const findings: Finding[] = [];
   let analysis: Analysis;
-  let points = 0;
+  let hasInput = false;
   const severity: Record<string, number> = rules.severity_points;
   function inspect(where: string, value: unknown) {
-    if (typeof value !== "string") return;
+    if (typeof value !== "string" || !value.trim()) return;
+    hasInput = true;
     for (const rule of patterns) {
       if ((rule.scope === "config") !== config) continue;
       const hit = rule.rx.exec(value);
       if (!hit) continue;
       if (findings.length >= 1000) throw Error(tooLarge);
       findings.push(finding(rule, where, value, hit));
-      points += severity[rule.severity];
     }
   }
   function walk(value: unknown, path: string, depth: number) {
@@ -125,11 +126,13 @@ export function scan(data: unknown) {
     }
     analysis = analyzeTools(tools);
   }
-  const score = Math.min(100, points);
+  const safetyScore = scoreFindings(findings, hasInput);
+  const score = 100 - (safetyScore ?? 100); // Preserve the existing risk-score API.
   findings.sort((a, b) => severity[b.severity] - severity[a.severity]);
   return {
     kind: "mcp" as const,
     score,
+    safetyScore,
     level: rules.levels.find((l) => score >= l.min)!.label,
     findings,
     analysis,

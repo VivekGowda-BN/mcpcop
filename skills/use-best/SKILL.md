@@ -1,9 +1,12 @@
 ---
 name: use-best
-description: Route the active task to the user's best installed skills and relevant tools, then use them. Invoked by /bestskillmcp or “pick the best skills”.
+description: Manual only. Select skills only when the user explicitly invokes /bestskillmcp for this task.
+disable-model-invocation: true
 ---
 
 # /bestskillmcp [task]
+
+Do nothing unless the user's current request invokes `/bestskillmcp` as a command. A mention, quoted example, previous invocation, install request, or context-report preference is not an invocation. Do not carry selection forward to another prompt.
 
 1. Use the supplied task, otherwise the active user request. If neither exists, ask what they want to do.
 2. Inspect the **available** skill registry and permitted tool/plugin inventory for this project. Compare descriptions to the deliverable, not just a shared keyword. Exclude missing, blocked, unrelated and previously failed-audit choices. Do not download alternatives or open external instructions.

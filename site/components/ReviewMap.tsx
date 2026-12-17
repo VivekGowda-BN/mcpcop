@@ -37,9 +37,9 @@ export default function ReviewMap() {
 
       <div className="review-map-step">
         <span className="review-map-label">03 · Report</span>
-        <h3>What matched, and where it stops</h3>
+        <h3>What affected the score</h3>
         <ul className="review-map-report">
-          <li>Rule matches</li>
+          <li>Score and deductions</li>
           <li>Evidence and coverage</li>
           <li>Limits of the check</li>
         </ul>
